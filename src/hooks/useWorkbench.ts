@@ -25,7 +25,6 @@ import {
 } from '../../shared/types';
 import { userMessageInput } from '../../shared/message-content';
 import { DEFAULT_SIDEBAR_VIEW } from '../../shared/sidebar-view';
-import { supportsGlassTheme } from '../../shared/material';
 import { watchGlassLayers } from '../lib/glass';
 
 import { readableError } from '../lib/format';
@@ -334,10 +333,7 @@ export function useWorkbench() {
     query.addEventListener('change', onChange);
     return () => query.removeEventListener('change', onChange);
   }, []);
-  const glassRequested =
-    appearance?.material === 'glass' &&
-    appearance.uiStyle === 'classic' &&
-    supportsGlassTheme(appearance.theme);
+  const glassRequested = appearance?.material === 'glass';
   const materialStatus = !glassRequested
     ? undefined
     : !materialEnvironment?.gpuCompositing

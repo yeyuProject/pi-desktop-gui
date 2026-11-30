@@ -1,38 +1,92 @@
-:root[data-style='classic'][data-material='glass'] {
+/* UI21：彩色底 + 半透明侧栏和标题栏 + 近实色内容层 + 浮起的输入框。
+   规则对所有风格和主题生效，风格差异只写在配色变量里。 */
+:root[data-material='glass'] {
   background: var(--bg);
-  --glass-fill: color-mix(in srgb, var(--surface) 62%, transparent);
-  --glass-modal-fill: color-mix(in srgb, var(--surface) 88%, transparent);
-  --glass-highlight: #ffffffb3;
-  --glass-edge: #ffffff59;
-  --glass-gloss: linear-gradient(to bottom, #ffffff29, transparent 40%);
-  --glass-filter: blur(18px) saturate(160%);
-  --glass-composer-filter: blur(14px) saturate(160%);
-  --glass-inset: inset 0 1px 0 var(--glass-highlight), inset 0 0 0 1px var(--glass-edge);
+  /* 取色：默认和 Codex 用强调色，Claude 用品牌色（珊瑚色），不用链接用的蓝色。 */
+  --glass-source: var(--accent);
+  --glass-hue-shift: 48;
+  --glass-tint-a: hsl(from var(--glass-source) h 62% 68%);
+  --glass-tint-b: hsl(from var(--glass-source) calc(h + var(--glass-hue-shift)) 58% 72%);
+  --glass-tint-a-mix: 52%;
+  --glass-tint-b-mix: 44%;
+  --glass-backdrop:
+    radial-gradient(
+      62% 72% at 0% 0%,
+      color-mix(in srgb, var(--glass-tint-a) var(--glass-tint-a-mix), transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      58% 64% at 6% 100%,
+      color-mix(in srgb, var(--glass-tint-b) var(--glass-tint-b-mix), transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      48% 56% at 100% 100%,
+      color-mix(in srgb, var(--glass-tint-b) calc(var(--glass-tint-b-mix) * 0.6), transparent),
+      transparent 72%
+    ),
+    var(--bg);
+  --glass-fill: color-mix(in srgb, var(--rail) 52%, transparent);
+  --glass-sheet: color-mix(in srgb, var(--bg) 84%, transparent);
+  --glass-float-fill: color-mix(in srgb, var(--surface) 74%, transparent);
+  --glass-modal-fill: var(--glass-float-fill);
+  /* 边缘用固定色，护眼米黄、豆沙绿才能和浅色共用同一套计算值。 */
+  --glass-edge: #18221f17;
+  --glass-highlight: #ffffffcc;
+  --glass-top-line: var(--glass-highlight);
+  --glass-gloss: linear-gradient(to bottom, #ffffff59, #ffffff00 40%);
+  --glass-filter: blur(24px) saturate(180%);
+  --glass-float-filter: blur(16px) saturate(170%);
+  --glass-float-shadow:
+    0 8px 24px color-mix(in srgb, var(--ink) 9%, transparent),
+    0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent);
 }
 
-:root[data-style='classic'][data-material='glass'][data-theme='dark'] {
-  --glass-fill: color-mix(in srgb, var(--surface) 55%, transparent);
-  --glass-modal-fill: var(--glass-fill);
-  --glass-highlight: #ffffff24;
-  --glass-edge: #ffffff14;
-  --glass-gloss: linear-gradient(to bottom, #ffffff14, transparent 40%);
+/* 深色和深蓝共用深色那套边缘与浓度；护眼米黄、豆沙绿沿用浅色。 */
+:root[data-material='glass'][data-theme='dark'],
+:root[data-material='glass'][data-theme='navy'] {
+  --glass-tint-a-mix: 30%;
+  --glass-tint-b-mix: 24%;
+  --glass-fill: color-mix(in srgb, var(--rail) 58%, transparent);
+  --glass-sheet: color-mix(in srgb, var(--bg) 80%, transparent);
+  --glass-float-fill: color-mix(in srgb, var(--surface) 62%, transparent);
+  --glass-edge: #ffffff17;
+  --glass-highlight: #ffffff1f;
+  --glass-gloss: linear-gradient(to bottom, #ffffff12, #ffffff00 40%);
+  --glass-float-shadow: 0 10px 28px #00000066;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root[data-style='classic'][data-material='glass'][data-theme='system'] {
-    --glass-fill: color-mix(in srgb, var(--surface) 55%, transparent);
-    --glass-modal-fill: var(--glass-fill);
-    --glass-highlight: #ffffff24;
-    --glass-edge: #ffffff14;
-    --glass-gloss: linear-gradient(to bottom, #ffffff14, transparent 40%);
+  :root[data-material='glass'][data-theme='system'] {
+    --glass-tint-a-mix: 30%;
+    --glass-tint-b-mix: 24%;
+    --glass-fill: color-mix(in srgb, var(--rail) 58%, transparent);
+    --glass-sheet: color-mix(in srgb, var(--bg) 80%, transparent);
+    --glass-float-fill: color-mix(in srgb, var(--surface) 62%, transparent);
+    --glass-edge: #ffffff17;
+    --glass-highlight: #ffffff1f;
+    --glass-gloss: linear-gradient(to bottom, #ffffff12, #ffffff00 40%);
+    --glass-float-shadow: 0 10px 28px #00000066;
   }
 }
 
-:root[data-style='classic'][data-material='glass'] body {
+/* Codex 保持平整：不加光泽，顶部高光减半。 */
+:root[data-style='codex'][data-material='glass'] {
+  --glass-gloss: none;
+  --glass-top-line: color-mix(in srgb, var(--glass-highlight) 50%, transparent);
+}
+
+/* Claude 的色块取自珊瑚色品牌色，色相往暖的一侧偏。 */
+:root[data-style='claude'][data-material='glass'] {
+  --glass-source: var(--primary);
+  --glass-hue-shift: -34;
+}
+
+:root[data-material='glass'] body {
   background: transparent;
 }
 
-:root[data-style='classic'][data-material='glass'] .app-backdrop {
+:root[data-material='glass'] .app-backdrop {
   display: block;
   position: fixed;
   inset: 0;
@@ -40,62 +94,103 @@
   pointer-events: none;
   contain: strict;
   will-change: transform;
-  background:
-    radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%),
-    radial-gradient(
-      ellipse at 100% 100%,
-      color-mix(in srgb, hsl(from var(--accent) calc(h + 40) s l) 10%, transparent),
-      transparent 65%
-    ),
-    var(--bg);
+  background: var(--glass-backdrop);
 }
 
 /* 对话滚动和流式输出只重绘滚动区，避免静止的背景跟着失效。 */
-:root[data-style='classic'][data-material='glass'] .thread {
+:root[data-material='glass'] .thread {
   contain: paint;
 }
 
-/* 模糊放在伪元素上，侧栏的固定定位菜单仍以窗口为参照，输入框的浮层仍能采到对话背景。 */
-:root[data-style='classic'][data-material='glass']
-  :is(.sidebar, .native-titlebar, .workspace-header, .composer) {
+/* 侧栏和标题栏：半透明玻璃，透出彩色底。模糊放在伪元素上，固定定位的菜单仍以窗口为参照。 */
+:root[data-material='glass'] :is(.sidebar, .native-titlebar) {
+  position: relative;
+  background: transparent;
+  border-color: var(--glass-edge);
+}
+
+:root[data-material='glass'] :is(.sidebar, .native-titlebar)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--glass-gloss), var(--glass-fill);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: inset 0 1px 0 var(--glass-top-line);
+}
+
+/* 内容层：接近实色、不模糊，左上圆角和细线把它和侧栏分开。
+   isolation 让输入框的负一层伪元素画在内容层底色之上。 */
+:root[data-material='glass'] .workspace {
+  position: relative;
+  isolation: isolate;
+  background: var(--glass-sheet);
+  border-top-left-radius: var(--radius-lg);
+  box-shadow: inset 1px 1px 0 var(--glass-edge);
+}
+
+:root[data-material='glass'] .sidebar {
+  border-right: 0;
+}
+
+/* 顶栏直接落在内容层上，不再单独占一层模糊。 */
+:root[data-material='glass'] .workspace-header {
+  position: relative;
+  background: transparent;
+  border-bottom-color: var(--glass-edge);
+}
+
+:root[data-material='glass'] .conversation .composer {
   position: relative;
   background: transparent;
 }
 
-:root[data-style='classic'][data-material='glass'] :is(.sidebar, .native-titlebar, .workspace-header)::before,
-:root[data-style='classic'][data-material='glass'] .composer::after {
+:root[data-material='glass'] .conversation .composer:not(:focus-within) {
+  border-color: var(--glass-edge);
+}
+
+:root[data-material='glass'] .conversation:has(.stop-button) .composer:not(:focus-within) {
+  border-color: color-mix(in srgb, var(--signal) 42%, var(--line));
+}
+
+/* 输入框的玻璃放在伪元素上，焦点边框和运行中的状态条仍画在输入框自己身上。 */
+:root[data-material='glass'] .composer::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   border-radius: inherit;
-  background: var(--glass-gloss), var(--glass-fill);
-  backdrop-filter: var(--glass-filter);
-  box-shadow: var(--glass-inset);
+  background: var(--glass-gloss), var(--glass-float-fill);
+  backdrop-filter: var(--glass-float-filter);
+  box-shadow:
+    inset 0 1px 0 var(--glass-top-line),
+    var(--glass-float-shadow);
 }
 
-:root[data-style='classic'][data-material='glass'] .composer::after {
-  backdrop-filter: var(--glass-composer-filter);
+:root[data-material='glass'] [data-glass-layer] {
+  background: var(--glass-gloss), var(--glass-float-fill);
+  backdrop-filter: var(--glass-float-filter);
+  box-shadow:
+    inset 0 1px 0 var(--glass-top-line),
+    var(--glass-float-shadow);
 }
 
-:root[data-style='classic'][data-material='glass'] [data-glass-layer] {
-  background: var(--glass-gloss), var(--glass-fill);
-  backdrop-filter: var(--glass-filter);
-  box-shadow: var(--glass-inset), var(--shadow);
-}
-
-:root[data-style='classic'][data-material='glass'] .modal[data-glass-layer] {
+:root[data-material='glass'] .modal[data-glass-layer] {
   background-color: var(--glass-modal-fill);
 }
 
-:root[data-style='classic'][data-material='glass'] .modal > :is(.modal-body, .settings-layout) {
+:root[data-material='glass'] .modal > :is(.modal-body, .settings-layout) {
   background: var(--surface);
 }
 
-:root[data-style='classic'][data-material='glass'][data-resizing] {
-  --glass-fill: var(--surface);
+/* 拖动侧栏或窗口时暂停全部模糊，松手 150 ms 后恢复。 */
+:root[data-material='glass'][data-resizing] {
+  --glass-fill: var(--rail);
+  --glass-sheet: var(--bg);
+  --glass-float-fill: var(--surface);
   --glass-modal-fill: var(--surface);
   --glass-filter: none;
-  --glass-composer-filter: none;
+  --glass-float-filter: none;
 }

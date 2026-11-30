@@ -1,4 +1,4 @@
-import { supportsGlassTheme, type Material } from './material';
+import type { Material } from './material';
 
 export const THEMES = ['light', 'dark', 'system', 'sepia', 'green', 'navy'] as const;
 export type Theme = (typeof THEMES)[number];
@@ -61,8 +61,7 @@ export function windowTheme(
     (theme === 'sepia' || theme === 'green' || theme === 'navy'
       ? palettes[theme]
       : palettes[dark ? 'dark' : 'light']);
-  // 窗口按钮下方露出网页标题栏，材质临时降级时也会跟随标题栏恢复实色。
-  const color =
-    material === 'glass' && style === 'classic' && supportsGlassTheme(theme) ? '#00000000' : palette.color;
+  // 窗口按钮下方露出网页标题栏；玻璃对所有风格和主题都用透明标题栏，材质临时降级时恢复实色。
+  const color = material === 'glass' ? '#00000000' : palette.color;
   return { ...palette, color, height: 36 };
 }
