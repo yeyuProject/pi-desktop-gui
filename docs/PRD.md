@@ -24,15 +24,14 @@
    - `src/components/SettingsModal.tsx:656`：「材质」只在默认风格下显示；`:137`、`:674` 让三套背景主题下的「玻璃」禁用，提示「这套主题只支持实色」。
    - `shared/window-theme.ts:65-66`：Windows 标题栏按钮区只在默认风格玻璃下透明。
    - `src/styles/glass.css` 全部规则都限定在 `:root[data-style='classic']`。
-4. **背景色不能统一取 `--accent`。** Claude 风格的 `--accent` 是蓝色 `#3266ad`，只用于链接和交互文字，品牌色是珊瑚色 `--primary` `#b95737`（`src/styles/claude.css:28`、`:31`）。按 `--accent` 取色，Claude 风格会被染成蓝色。
-5. **深蓝主题要按深色处理。** 深色那套变量挂在 `[data-theme='dark']` 和跟随系统的深色上（`glass.css:13`、`:22`）。深蓝主题的 `data-theme` 是 `navy`，会拿到浅色的白色高光和光泽，侧栏顶部出现一条发白的亮带（原型截图 `work/ui21-glass/proto/classic-navy.png` 可见）。护眼米黄、豆沙绿按浅色处理，规则与 `shared/window-theme.ts:22-26` 的 `nativeThemeSource` 一致。
+4. **深蓝主题要按深色处理。** 深色那套变量挂在 `[data-theme='dark']` 和跟随系统的深色上（`glass.css:13`、`:22`）。深蓝主题的 `data-theme` 是 `navy`，会拿到浅色的白色高光和光泽，侧栏顶部出现一条发白的亮带（原型截图 `work/ui21-glass/proto/classic-navy.png` 可见）。护眼米黄、豆沙绿按浅色处理，规则与 `shared/window-theme.ts:22-26` 的 `nativeThemeSource` 一致。
 
-**原型。** 本机 `work/ui21-glass/`（Git 忽略，只在这台机器上）里有一份候选样式 `proto.css` 和截图脚本 `probe.mjs`：后者在三种风格 × 浅色、深色（可用环境变量 `STYLES`、`THEMES` 指定）下强制打开玻璃并注入候选样式，截图写到 `work/ui21-glass/proto/`；`npx electron work/ui21-glass/measure.cjs` 读取截图，算验收第 3 条的色差。下面「方案」的数值来自这份原型，截图里浅色侧栏能看出薄荷绿、天蓝（默认）、蓝紫（Codex）、桃粉（Claude）的透色，内容区保持干净。原型只做了截图，没有跑对比度、层数和性能检查。
+**原型。** 本机 `work/ui21-glass/`（Git 忽略，只在这台机器上）里有一份候选样式 `proto.css` 和截图脚本 `probe.mjs`：后者在三种风格 × 浅色、深色（可用环境变量 `STYLES`、`THEMES` 指定）下强制打开玻璃并注入候选样式，截图写到 `work/ui21-glass/proto/`；`npx electron work/ui21-glass/measure.cjs` 读取截图，算验收第 3 条的色差。下面「方案」的数值来自这份原型。三种风格用的是同一份样式，没有按风格单独取色：截图里浅色侧栏透出的颜色来自各风格自己的 `--accent`，默认是薄荷绿到天蓝，Codex、Claude 是天蓝到淡紫，内容区保持干净。原型只做了截图，没有跑对比度、层数和性能检查。
 
 **目标。**
 
 - 浅色下，玻璃和实色一眼能分出来：侧栏透出背景的颜色，内容区像一张压在上面的纸，输入框浮在对话上。
-- 默认、Codex、Claude 三种风格，以及六套主题（浅色、深色、跟随系统、护眼米黄、豆沙绿、深蓝）都可以选玻璃，颜色跟随各自的风格和主题。
+- 默认、Codex、Claude 三种风格，以及六套主题（浅色、深色、跟随系统、护眼米黄、豆沙绿、深蓝）都可以选玻璃。只放开选择，所有风格和主题共用一套玻璃样式，颜色直接取当前风格、主题已有的变量。
 - UI20 的性能预算、层数上限、拖动暂停和三种自动降级继续成立。
 
 **不做。**
@@ -40,6 +39,7 @@
 - 让对话内容滚到顶栏下面、给顶栏做「透出内容」的模糊。会让顶栏随滚动重算模糊，留待以后单独评估。
 - 真实折射、随指针移动的高光、系统原生材质（同 UI20）。
 - 改动三种风格在实色材质下的外观。
+- 为 Codex、Claude 风格或某套主题单独设计玻璃配色、调整光泽和色块浓度。
 
 **方案。**
 
@@ -47,7 +47,7 @@
    - `supportsGlassTheme` 对所有主题返回 `true`；如果不再有调用方需要它，可以删掉，同时删掉「这套主题只支持实色」的禁用逻辑。
    - `glassRequested` 去掉 `uiStyle === 'classic'` 条件；「材质」在三种风格下都显示。
    - `windowTheme` 去掉 `style === 'classic'` 条件，玻璃生效时标题栏按钮区一律透明。
-   - `glass.css` 的选择器从 `:root[data-style='classic'][data-material='glass']` 改为 `:root[data-material='glass']`，各风格的差异只写在变量里（第 3 条）。注意 `codex.css:137`、`claude.css:140` 的 `[data-style] .conversation .composer` 会给输入框加实色背景，玻璃规则的优先级要能盖住它。
+   - `glass.css` 的选择器从 `:root[data-style='classic'][data-material='glass']` 改为 `:root[data-material='glass']`，三种风格共用同一套规则，不写按风格区分的选择器。注意 `codex.css:137`、`claude.css:140` 的 `[data-style] .conversation .composer` 会给输入框加实色背景，玻璃规则的优先级要能盖住它。
 
 2. **分层改为「彩色底 + 半透明侧栏 + 内容层 + 浮起的输入框」**
    - **背景层**：底色 `--bg`，叠三个柔和的径向色块：左上 `--glass-tint-a`，左下 `--glass-tint-b`，右下 `--glass-tint-b` 的 0.6 倍浓度。色块面积约为窗口的 50%–70%，固定不动，只绘制一次（沿用 `contain: strict`、`will-change: transform`）。
@@ -57,21 +57,20 @@
    - **输入框**：玻璃，填充 `--surface` 74%（深色 62%），`blur(16px) saturate(170%)`，描边用 `--glass-edge`，顶部 1 px 高光，外加浮起投影。
    - **浮层和弹窗**：沿用 UI20 的规则，填充改用输入框那一档。
 
-3. **配色变量**（写在 `glass.css`，浅色、深色各一套，风格只覆盖取色）
+3. **配色变量**（写在 `glass.css`，只分浅色、深色两套）
 
    | 变量 | 浅色 | 深色 |
    | --- | --- | --- |
-   | `--glass-tint-a` | `hsl(from var(--glass-source) h 62% 68%)` | 同左 |
-   | `--glass-tint-b` | `hsl(from var(--glass-source) calc(h + var(--glass-hue-shift)) 58% 72%)` | 同左 |
+   | `--glass-tint-a` | `hsl(from var(--accent) h 62% 68%)` | 同左 |
+   | `--glass-tint-b` | `hsl(from var(--accent) calc(h + 48) 58% 72%)` | 同左 |
    | 色块浓度 a / b | 52% / 44% | 30% / 24% |
    | `--glass-edge` | `--ink` 9% | 白色 9% |
    | 顶部高光 | 白色 80% | 白色 12% |
    | 光泽 | 白色 35% → 透明，止于 40% 高度 | 白色 7% → 透明 |
    | 输入框和浮层投影 | `0 8px 24px` `--ink` 9%，`0 1px 2px` `--ink` 6% | `0 10px 28px` 黑色 40% |
 
-   - **取色**：`--glass-source` 默认、Codex 用 `--accent`，Claude 用 `--primary`。`--glass-hue-shift` 默认、Codex 为 48，Claude 为 −34（+48 会从珊瑚色转到黄绿，深色下发灰发脏）。
-   - **哪套主题用哪套变量**：浅色、护眼米黄、豆沙绿用浅色；深色、深蓝用深色；跟随系统按 `prefers-color-scheme`。护眼米黄和豆沙绿的底色本身有颜色，色块浓度可以比浅色低，以截图为准。
-   - **Codex**：保持它平、少装饰的风格，不加光泽渐变，高光减半。
+   - 所有颜色都从当前风格、主题已有的 `--accent`、`--bg`、`--rail`、`--surface`、`--ink` 计算，不新增按风格区分的变量。
+   - **哪套主题用哪套变量**：浅色、护眼米黄、豆沙绿用浅色；深色、深蓝用深色；跟随系统按 `prefers-color-scheme`。
 
 4. **可读性**：与 UI20 第 5 条相同，玻璃表面和对话区的文字、图标对比度不低于 4.5:1。侧栏色块最浓的左上角、左下角要单独取样（侧栏标题、「设置」、版本号这类次要文字）。不达标时降低色块浓度或提高侧栏填充不透明度，不能降低文字对比度。
 
@@ -84,19 +83,18 @@
 3. 浅色玻璃能看出来。用固定数据、1280×820、默认侧栏宽度截图，取四块 40×40 px 空白区域的平均颜色：侧栏 A（x 200–240，y 140–180）、B（x 200–240，y 680–720），内容区 C（x 300–340，y 140–180）、D（x 300–340，y 680–720）。
    - A、B 中较大的一块与该风格实色 `--rail` 的 ΔE2000 ≥ 5；
    - A 与 C、B 与 D 中较大的一组 ΔE2000 ≥ 5，侧栏和内容层分得开；
-   - 三种风格的浅色各测一次。参考值（前一项 / 后一项）：已提交版本默认风格为 1.7 / 2.4，不达标；原型为默认 6.8 / 7.0、Codex 8.2 / 6.7、Claude 9.4 / 7.2。
-4. Claude 风格的背景色块色相取自 `--primary`，不取 `--accent`：浅色下侧栏左上角的色相落在珊瑚色 ±30° 内。
-5. 深蓝主题使用深色那套边缘：玻璃开启时，深蓝主题下根元素 `--glass-highlight`、`--glass-edge`、`--glass-gloss` 的计算值与深色主题相同；护眼米黄、豆沙绿与浅色主题相同。
-6. 玻璃开启并打开一个浮层时，`backdrop-filter` 不为 `none` 的元素不超过 4 个；拖动侧栏时全部为 `none`，松手后恢复。三种风格各测一次。
-7. 三种风格 × 六套主题，玻璃表面和对话区的文字、图标对比度 ≥ 4.5:1。
-8. 三种自动降级（GPU 合成不可用、降低透明度、电池供电）在 Codex、Claude 风格下同样生效并显示说明。
-9. 性能：按 UI20 的方法，在默认风格浅色和 Claude 风格浅色下各测一次，满足 UI20 性能预算的四项上限。
+   - 三种风格的浅色各测一次。参考值（前一项 / 后一项）：已提交版本默认风格为 1.7 / 2.4，不达标；原型为默认 6.8 / 7.0、Codex 8.2 / 6.7、Claude 10.9 / 7.4。
+4. 深蓝主题使用深色那套边缘：玻璃开启时，深蓝主题下根元素 `--glass-highlight`、`--glass-edge`、`--glass-gloss` 的计算值与深色主题相同；护眼米黄、豆沙绿与浅色主题相同。
+5. 玻璃开启并打开一个浮层时，`backdrop-filter` 不为 `none` 的元素不超过 4 个；拖动侧栏时全部为 `none`，松手后恢复。三种风格各测一次。
+6. 三种风格 × 六套主题，玻璃表面和对话区的文字、图标对比度 ≥ 4.5:1。
+7. 三种自动降级（GPU 合成不可用、降低透明度、电池供电）在 Codex、Claude 风格下同样生效并显示说明。
+8. 性能：按 UI20 的方法在默认风格浅色下测一次，满足 UI20 性能预算的四项上限。三种风格共用同一套玻璃规则，不再分风格测量。
 
 **测试。**
 
-- `scripts/test-glass-ui.mjs`：切换、保存、层数、拖动暂停、降级、对比度改为按风格循环；对比度采样按风格 × 主题循环；新增第 3、4、5 条的像素检查；截图输出 `<风格>-<主题>.png`，`--screenshots-only` 同样覆盖三种风格。
+- `scripts/test-glass-ui.mjs`：切换、保存、层数、拖动暂停、降级、对比度改为按风格循环；对比度采样按风格 × 主题循环；新增第 3 条的像素检查和第 4 条的变量检查；截图输出 `<风格>-<主题>.png`，`--screenshots-only` 同样覆盖三种风格。
 - `npm run test:style-ui`、`npm run test:theme-ui`：确认实色材质的基线不变。
-- `npm run test:performance-ui -- --glass`：增加 Claude 风格浅色的一组，结果追加到 `docs/testing/glass-material.md`。
+- `npm run test:performance-ui -- --glass`：结果追加到 `docs/testing/glass-material.md`。
 - `shared/material.ts`、`shared/window-theme.ts` 的单元测试按新规则更新。
 
 ## 外观打磨：轮次目录、圆角与玻璃材质（已实现，v0.14.88）
