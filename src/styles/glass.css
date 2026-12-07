@@ -31,7 +31,7 @@
   --glass-float-fill: color-mix(in srgb, var(--surface) 74%, transparent);
   --glass-modal-fill: var(--glass-float-fill);
   /* 边缘用固定色，护眼米黄、豆沙绿才能和浅色共用同一套计算值。 */
-  --glass-edge: #18221f17;
+  --glass-edge: #191c2217;
   --glass-highlight: #ffffffcc;
   --glass-top-line: var(--glass-highlight);
   --glass-gloss: linear-gradient(to bottom, #ffffff59, #ffffff00 40%);

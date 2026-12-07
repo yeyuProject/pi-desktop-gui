@@ -7,7 +7,7 @@
 **A native desktop workspace for the [Pi Coding Agent](https://www.npmjs.com/package/@earendil-works/pi-coding-agent).**<br />
 The freedom of the terminal, the clarity of a desktop app.
 
-[![Release](https://img.shields.io/github/v/release/yeyuProject/pi-desktop-gui?style=flat-square&color=386e5a)](https://github.com/yeyuProject/pi-desktop-gui/releases/latest)
+[![Release](https://img.shields.io/github/v/release/yeyuProject/pi-desktop-gui?style=flat-square&color=4a4fd0)](https://github.com/yeyuProject/pi-desktop-gui/releases/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/yeyuProject/pi-desktop-gui/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/yeyuProject/pi-desktop-gui/actions/workflows/ci.yml)
 [![Downloads](https://img.shields.io/github/downloads/yeyuProject/pi-desktop-gui/total?style=flat-square)](https://github.com/yeyuProject/pi-desktop-gui/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0f172a?style=flat-square)](#installation)

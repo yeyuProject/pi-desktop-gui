@@ -1,11 +1,11 @@
 {
   "light": {
     "session": {
-      "color": "rgb(24, 34, 31)",
+      "color": "rgb(25, 28, 34)",
       "background-color": "rgb(255, 255, 255)",
-      "border-color": "rgb(24, 34, 31)",
+      "border-color": "rgb(25, 28, 34)",
       "border-width": "0px",
-      "box-shadow": "rgba(15, 31, 25, 0.06) 0px 1px 2px 0px, rgba(15, 31, 25, 0.04) 0px 6px 22px 0px",
+      "box-shadow": "rgba(15, 20, 32, 0.06) 0px 1px 2px 0px, rgba(15, 20, 32, 0.04) 0px 6px 22px 0px",
       "border-radius": "10px",
       "padding": "0px",
       "margin": "1px 0px",
@@ -14,7 +14,7 @@
     },
     "send": {
       "color": "rgb(255, 255, 255)",
-      "background-color": "rgb(31, 107, 82)",
+      "background-color": "rgb(74, 79, 208)",
       "border-color": "rgb(255, 255, 255)",
       "border-width": "0px",
       "box-shadow": "none",
@@ -25,9 +25,9 @@
       "line-height": "18.2px"
     },
     "added": {
-      "color": "rgb(24, 34, 31)",
+      "color": "rgb(25, 28, 34)",
       "background-color": "color(srgb 0.121569 0.419608 0.321569 / 0.09)",
-      "border-color": "rgb(24, 34, 31)",
+      "border-color": "rgb(25, 28, 34)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "0px",
@@ -37,9 +37,9 @@
       "line-height": "18.7px"
     },
     "removed": {
-      "color": "rgb(24, 34, 31)",
+      "color": "rgb(25, 28, 34)",
       "background-color": "color(srgb 0.705882 0.137255 0.0941176 / 0.08)",
-      "border-color": "rgb(24, 34, 31)",
+      "border-color": "rgb(25, 28, 34)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "0px",
@@ -49,9 +49,9 @@
       "line-height": "18.7px"
     },
     "connection": {
-      "color": "rgb(24, 34, 31)",
+      "color": "rgb(25, 28, 34)",
       "background-color": "rgb(31, 107, 82)",
-      "border-color": "rgb(24, 34, 31)",
+      "border-color": "rgb(25, 28, 34)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "50%",
@@ -61,9 +61,9 @@
       "line-height": "18.2px"
     },
     "tool": {
-      "color": "rgb(24, 34, 31)",
+      "color": "rgb(25, 28, 34)",
       "background-color": "rgba(0, 0, 0, 0)",
-      "border-color": "rgb(24, 34, 31)",
+      "border-color": "rgb(25, 28, 34)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "0px",
@@ -73,9 +73,9 @@
       "line-height": "18px"
     },
     "goal": {
-      "color": "rgb(24, 34, 31)",
+      "color": "rgb(25, 28, 34)",
       "background-color": "rgb(255, 255, 255)",
-      "border-color": "rgb(224, 229, 226)",
+      "border-color": "rgb(225, 228, 233)",
       "border-width": "1px",
       "box-shadow": "none",
       "border-radius": "14px",
@@ -85,9 +85,9 @@
       "line-height": "19.5px"
     },
     "user": {
-      "color": "rgb(24, 34, 31)",
-      "background-color": "rgb(226, 239, 233)",
-      "border-color": "rgb(24, 34, 31)",
+      "color": "rgb(25, 28, 34)",
+      "background-color": "rgb(232, 233, 251)",
+      "border-color": "rgb(25, 28, 34)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "22px 22px 6px",
@@ -97,11 +97,11 @@
       "line-height": "22.4px"
     },
     "composer": {
-      "color": "rgb(24, 34, 31)",
+      "color": "rgb(25, 28, 34)",
       "background-color": "rgb(255, 255, 255)",
-      "border-color": "rgb(31, 107, 82)",
+      "border-color": "rgb(74, 79, 208)",
       "border-width": "1px",
-      "box-shadow": "color(srgb 0.121569 0.419608 0.321569 / 0.14) 0px 0px 0px 3px, rgba(15, 31, 25, 0.06) 0px 1px 2px 0px, rgba(15, 31, 25, 0.04) 0px 6px 22px 0px",
+      "box-shadow": "color(srgb 0.290196 0.309804 0.815686 / 0.14) 0px 0px 0px 3px, rgba(15, 20, 32, 0.06) 0px 1px 2px 0px, rgba(15, 20, 32, 0.04) 0px 6px 22px 0px",
       "border-radius": "22px",
       "padding": "0px",
       "margin": "0px",
@@ -109,9 +109,9 @@
       "line-height": "19.5px"
     },
     "code": {
-      "color": "rgb(24, 34, 31)",
-      "background-color": "rgb(244, 246, 245)",
-      "border-color": "rgb(224, 229, 226)",
+      "color": "rgb(25, 28, 34)",
+      "background-color": "rgb(244, 245, 247)",
+      "border-color": "rgb(225, 228, 233)",
       "border-width": "1px",
       "box-shadow": "none",
       "border-radius": "14px",
@@ -121,9 +121,9 @@
       "line-height": "25.2px"
     },
     "branch": {
-      "color": "rgb(93, 106, 101)",
-      "background-color": "rgb(245, 247, 246)",
-      "border-color": "rgb(224, 229, 226)",
+      "color": "rgb(95, 102, 114)",
+      "background-color": "rgb(245, 246, 248)",
+      "border-color": "rgb(225, 228, 233)",
       "border-width": "1px",
       "box-shadow": "none",
       "border-radius": "999px",
@@ -133,9 +133,9 @@
       "line-height": "15.75px"
     },
     "model": {
-      "color": "rgb(24, 34, 31)",
+      "color": "rgb(25, 28, 34)",
       "background-color": "rgba(0, 0, 0, 0)",
-      "border-color": "rgb(24, 34, 31)",
+      "border-color": "rgb(25, 28, 34)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "999px",
@@ -145,9 +145,9 @@
       "line-height": "16.8px"
     },
     "thinkingLevel": {
-      "color": "rgb(31, 107, 82)",
-      "background-color": "rgb(226, 239, 233)",
-      "border-color": "rgb(31, 107, 82)",
+      "color": "rgb(74, 79, 208)",
+      "background-color": "rgb(232, 233, 251)",
+      "border-color": "rgb(74, 79, 208)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "6px",
@@ -157,9 +157,9 @@
       "line-height": "14.7px"
     },
     "goalButton": {
-      "color": "rgb(31, 107, 82)",
-      "background-color": "color(srgb 0.929726 0.953569 0.945726)",
-      "border-color": "color(srgb 0.696784 0.783216 0.750745)",
+      "color": "rgb(74, 79, 208)",
+      "background-color": "color(srgb 0.943216 0.944784 0.985255)",
+      "border-color": "color(srgb 0.740235 0.753882 0.890196)",
       "border-width": "1px",
       "box-shadow": "none",
       "border-radius": "999px",
@@ -169,9 +169,9 @@
       "line-height": "16.8px"
     },
     "permission": {
-      "color": "rgb(93, 106, 101)",
+      "color": "rgb(95, 102, 114)",
       "background-color": "rgba(0, 0, 0, 0)",
-      "border-color": "rgb(93, 106, 101)",
+      "border-color": "rgb(95, 102, 114)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "14px",
@@ -181,11 +181,11 @@
       "line-height": "16.8px"
     },
     "inspectorTab": {
-      "color": "rgb(24, 34, 31)",
+      "color": "rgb(25, 28, 34)",
       "background-color": "rgb(255, 255, 255)",
-      "border-color": "rgb(24, 34, 31)",
+      "border-color": "rgb(25, 28, 34)",
       "border-width": "0px",
-      "box-shadow": "rgba(15, 31, 25, 0.06) 0px 1px 2px 0px, rgba(15, 31, 25, 0.04) 0px 6px 22px 0px",
+      "box-shadow": "rgba(15, 20, 32, 0.06) 0px 1px 2px 0px, rgba(15, 20, 32, 0.04) 0px 6px 22px 0px",
       "border-radius": "10px",
       "padding": "6px 10px",
       "margin": "0px",
@@ -193,9 +193,9 @@
       "line-height": "16.8px"
     },
     "changeCount": {
-      "color": "rgb(93, 106, 101)",
-      "background-color": "rgb(235, 239, 237)",
-      "border-color": "rgb(93, 106, 101)",
+      "color": "rgb(95, 102, 114)",
+      "background-color": "rgb(236, 238, 242)",
+      "border-color": "rgb(95, 102, 114)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "6px",
@@ -205,9 +205,9 @@
       "line-height": "15.4px"
     },
     "inlineCode": {
-      "color": "rgb(24, 34, 31)",
-      "background-color": "rgb(244, 246, 245)",
-      "border-color": "rgb(224, 229, 226)",
+      "color": "rgb(25, 28, 34)",
+      "background-color": "rgb(244, 245, 247)",
+      "border-color": "rgb(225, 228, 233)",
       "border-width": "1px",
       "box-shadow": "none",
       "border-radius": "6px",
@@ -217,9 +217,9 @@
       "line-height": "21.6px"
     },
     "toolbarIcon": {
-      "color": "rgb(93, 106, 101)",
+      "color": "rgb(95, 102, 114)",
       "background-color": "rgba(0, 0, 0, 0)",
-      "border-color": "rgb(93, 106, 101)",
+      "border-color": "rgb(95, 102, 114)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "14px",
@@ -229,9 +229,9 @@
       "line-height": "18.2px"
     },
     "toolOpen": {
-      "color": "rgb(24, 34, 31)",
-      "background-color": "rgb(244, 246, 245)",
-      "border-color": "rgb(224, 229, 226)",
+      "color": "rgb(25, 28, 34)",
+      "background-color": "rgb(244, 245, 247)",
+      "border-color": "rgb(225, 228, 233)",
       "border-width": "1px",
       "box-shadow": "none",
       "border-radius": "14px",
@@ -241,9 +241,9 @@
       "line-height": "18px"
     },
     "toolSummary": {
-      "color": "rgb(93, 106, 101)",
+      "color": "rgb(95, 102, 114)",
       "background-color": "rgba(0, 0, 0, 0)",
-      "border-color": "rgb(93, 106, 101)",
+      "border-color": "rgb(95, 102, 114)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "0px",
@@ -253,9 +253,9 @@
       "line-height": "18px"
     },
     "toolOutput": {
-      "color": "rgb(24, 34, 31)",
+      "color": "rgb(25, 28, 34)",
       "background-color": "rgba(0, 0, 0, 0)",
-      "border-color": "rgb(224, 229, 226) rgb(24, 34, 31) rgb(24, 34, 31)",
+      "border-color": "rgb(225, 228, 233) rgb(25, 28, 34) rgb(25, 28, 34)",
       "border-width": "1px 0px 0px",
       "box-shadow": "none",
       "border-radius": "0px",
@@ -265,9 +265,9 @@
       "line-height": "18px"
     },
     "toolCopy": {
-      "color": "rgb(93, 106, 101)",
+      "color": "rgb(95, 102, 114)",
       "background-color": "rgba(0, 0, 0, 0)",
-      "border-color": "rgb(93, 106, 101)",
+      "border-color": "rgb(95, 102, 114)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "10px",
@@ -277,9 +277,9 @@
       "line-height": "15.4px"
     },
     "toolRerun": {
-      "color": "rgb(93, 106, 101)",
+      "color": "rgb(95, 102, 114)",
       "background-color": "rgba(0, 0, 0, 0)",
-      "border-color": "rgb(93, 106, 101)",
+      "border-color": "rgb(95, 102, 114)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "999px",
@@ -289,11 +289,11 @@
       "line-height": "15.4px"
     },
     "modelPopover": {
-      "color": "rgb(24, 34, 31)",
+      "color": "rgb(25, 28, 34)",
       "background-color": "rgb(255, 255, 255)",
-      "border-color": "rgb(224, 229, 226)",
+      "border-color": "rgb(225, 228, 233)",
       "border-width": "1px",
-      "box-shadow": "rgba(15, 31, 25, 0.14) 0px 18px 50px 0px, rgba(15, 31, 25, 0.05) 0px 2px 6px 0px",
+      "box-shadow": "rgba(15, 20, 32, 0.14) 0px 18px 50px 0px, rgba(15, 20, 32, 0.05) 0px 2px 6px 0px",
       "border-radius": "16px",
       "padding": "0px",
       "margin": "0px",
@@ -302,8 +302,8 @@
     },
     "primary": {
       "color": "rgb(255, 255, 255)",
-      "background-color": "rgb(31, 107, 82)",
-      "border-color": "rgb(31, 107, 82)",
+      "background-color": "rgb(74, 79, 208)",
+      "border-color": "rgb(74, 79, 208)",
       "border-width": "1px",
       "box-shadow": "none",
       "border-radius": "10px",
@@ -313,11 +313,11 @@
       "line-height": "16.8px"
     },
     "modal": {
-      "color": "rgb(24, 34, 31)",
+      "color": "rgb(25, 28, 34)",
       "background-color": "rgb(255, 255, 255)",
-      "border-color": "rgb(224, 229, 226)",
+      "border-color": "rgb(225, 228, 233)",
       "border-width": "1px",
-      "box-shadow": "rgba(15, 31, 25, 0.14) 0px 18px 50px 0px, rgba(15, 31, 25, 0.05) 0px 2px 6px 0px",
+      "box-shadow": "rgba(15, 20, 32, 0.14) 0px 18px 50px 0px, rgba(15, 20, 32, 0.05) 0px 2px 6px 0px",
       "border-radius": "22px",
       "padding": "0px",
       "margin": "0px",
@@ -325,11 +325,11 @@
       "line-height": "19.5px"
     },
     "modalItem": {
-      "color": "rgb(24, 34, 31)",
+      "color": "rgb(25, 28, 34)",
       "background-color": "rgb(255, 255, 255)",
-      "border-color": "rgb(24, 34, 31)",
+      "border-color": "rgb(25, 28, 34)",
       "border-width": "0px",
-      "box-shadow": "rgba(15, 31, 25, 0.06) 0px 1px 2px 0px, rgba(15, 31, 25, 0.04) 0px 6px 22px 0px",
+      "box-shadow": "rgba(15, 20, 32, 0.06) 0px 1px 2px 0px, rgba(15, 20, 32, 0.04) 0px 6px 22px 0px",
       "border-radius": "10px",
       "padding": "8px 10px",
       "margin": "0px 0px 2px",
@@ -339,9 +339,9 @@
   },
   "dark": {
     "session": {
-      "color": "rgb(228, 235, 232)",
-      "background-color": "rgb(25, 33, 30)",
-      "border-color": "rgb(228, 235, 232)",
+      "color": "rgb(229, 231, 236)",
+      "background-color": "rgb(26, 29, 34)",
+      "border-color": "rgb(229, 231, 236)",
       "border-width": "0px",
       "box-shadow": "rgba(0, 0, 0, 0.25) 0px 1px 2px 0px, rgba(0, 0, 0, 0.19) 0px 6px 22px 0px",
       "border-radius": "10px",
@@ -351,9 +351,9 @@
       "line-height": "19.5px"
     },
     "send": {
-      "color": "rgb(14, 31, 24)",
-      "background-color": "rgb(116, 199, 163)",
-      "border-color": "rgb(14, 31, 24)",
+      "color": "rgb(17, 19, 48)",
+      "background-color": "rgb(162, 166, 255)",
+      "border-color": "rgb(17, 19, 48)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "50%",
@@ -363,9 +363,9 @@
       "line-height": "18.2px"
     },
     "added": {
-      "color": "rgb(228, 235, 232)",
+      "color": "rgb(229, 231, 236)",
       "background-color": "color(srgb 0.454902 0.780392 0.639216 / 0.09)",
-      "border-color": "rgb(228, 235, 232)",
+      "border-color": "rgb(229, 231, 236)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "0px",
@@ -375,9 +375,9 @@
       "line-height": "18.7px"
     },
     "removed": {
-      "color": "rgb(228, 235, 232)",
+      "color": "rgb(229, 231, 236)",
       "background-color": "color(srgb 1 0.603922 0.560784 / 0.08)",
-      "border-color": "rgb(228, 235, 232)",
+      "border-color": "rgb(229, 231, 236)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "0px",
@@ -387,9 +387,9 @@
       "line-height": "18.7px"
     },
     "connection": {
-      "color": "rgb(228, 235, 232)",
+      "color": "rgb(229, 231, 236)",
       "background-color": "rgb(116, 199, 163)",
-      "border-color": "rgb(228, 235, 232)",
+      "border-color": "rgb(229, 231, 236)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "50%",
@@ -399,9 +399,9 @@
       "line-height": "18.2px"
     },
     "tool": {
-      "color": "rgb(228, 235, 232)",
+      "color": "rgb(229, 231, 236)",
       "background-color": "rgba(0, 0, 0, 0)",
-      "border-color": "rgb(228, 235, 232)",
+      "border-color": "rgb(229, 231, 236)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "0px",
@@ -411,9 +411,9 @@
       "line-height": "18px"
     },
     "goal": {
-      "color": "rgb(228, 235, 232)",
-      "background-color": "rgb(25, 33, 30)",
-      "border-color": "rgb(42, 53, 49)",
+      "color": "rgb(229, 231, 236)",
+      "background-color": "rgb(26, 29, 34)",
+      "border-color": "rgb(43, 46, 54)",
       "border-width": "1px",
       "box-shadow": "none",
       "border-radius": "14px",
@@ -423,9 +423,9 @@
       "line-height": "19.5px"
     },
     "user": {
-      "color": "rgb(228, 235, 232)",
-      "background-color": "rgb(29, 51, 42)",
-      "border-color": "rgb(228, 235, 232)",
+      "color": "rgb(229, 231, 236)",
+      "background-color": "rgb(39, 42, 77)",
+      "border-color": "rgb(229, 231, 236)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "22px 22px 6px",
@@ -435,11 +435,11 @@
       "line-height": "22.4px"
     },
     "composer": {
-      "color": "rgb(228, 235, 232)",
-      "background-color": "rgb(25, 33, 30)",
-      "border-color": "rgb(116, 199, 163)",
+      "color": "rgb(229, 231, 236)",
+      "background-color": "rgb(26, 29, 34)",
+      "border-color": "rgb(162, 166, 255)",
       "border-width": "1px",
-      "box-shadow": "color(srgb 0.454902 0.780392 0.639216 / 0.14) 0px 0px 0px 3px, rgba(0, 0, 0, 0.25) 0px 1px 2px 0px, rgba(0, 0, 0, 0.19) 0px 6px 22px 0px",
+      "box-shadow": "color(srgb 0.635294 0.65098 1 / 0.14) 0px 0px 0px 3px, rgba(0, 0, 0, 0.25) 0px 1px 2px 0px, rgba(0, 0, 0, 0.19) 0px 6px 22px 0px",
       "border-radius": "22px",
       "padding": "0px",
       "margin": "0px",
@@ -447,9 +447,9 @@
       "line-height": "19.5px"
     },
     "code": {
-      "color": "rgb(228, 235, 232)",
-      "background-color": "rgb(29, 38, 34)",
-      "border-color": "rgb(42, 53, 49)",
+      "color": "rgb(229, 231, 236)",
+      "background-color": "rgb(30, 33, 39)",
+      "border-color": "rgb(43, 46, 54)",
       "border-width": "1px",
       "box-shadow": "none",
       "border-radius": "14px",
@@ -459,9 +459,9 @@
       "line-height": "25.2px"
     },
     "branch": {
-      "color": "rgb(149, 165, 159)",
-      "background-color": "rgb(20, 27, 24)",
-      "border-color": "rgb(42, 53, 49)",
+      "color": "rgb(154, 160, 171)",
+      "background-color": "rgb(21, 23, 27)",
+      "border-color": "rgb(43, 46, 54)",
       "border-width": "1px",
       "box-shadow": "none",
       "border-radius": "999px",
@@ -471,9 +471,9 @@
       "line-height": "15.75px"
     },
     "model": {
-      "color": "rgb(228, 235, 232)",
+      "color": "rgb(229, 231, 236)",
       "background-color": "rgba(0, 0, 0, 0)",
-      "border-color": "rgb(228, 235, 232)",
+      "border-color": "rgb(229, 231, 236)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "999px",
@@ -483,9 +483,9 @@
       "line-height": "16.8px"
     },
     "thinkingLevel": {
-      "color": "rgb(116, 199, 163)",
-      "background-color": "rgb(29, 51, 42)",
-      "border-color": "rgb(116, 199, 163)",
+      "color": "rgb(162, 166, 255)",
+      "background-color": "rgb(39, 42, 77)",
+      "border-color": "rgb(162, 166, 255)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "6px",
@@ -495,9 +495,9 @@
       "line-height": "14.7px"
     },
     "goalButton": {
-      "color": "rgb(116, 199, 163)",
-      "background-color": "color(srgb 0.126588 0.18149 0.159373)",
-      "border-color": "color(srgb 0.234353 0.345255 0.299451)",
+      "color": "rgb(162, 166, 255)",
+      "background-color": "color(srgb 0.144627 0.156706 0.202667)",
+      "border-color": "color(srgb 0.280627 0.293333 0.400941)",
       "border-width": "1px",
       "box-shadow": "none",
       "border-radius": "999px",
@@ -507,9 +507,9 @@
       "line-height": "16.8px"
     },
     "permission": {
-      "color": "rgb(149, 165, 159)",
+      "color": "rgb(154, 160, 171)",
       "background-color": "rgba(0, 0, 0, 0)",
-      "border-color": "rgb(149, 165, 159)",
+      "border-color": "rgb(154, 160, 171)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "14px",
@@ -519,9 +519,9 @@
       "line-height": "16.8px"
     },
     "inspectorTab": {
-      "color": "rgb(228, 235, 232)",
-      "background-color": "rgb(25, 33, 30)",
-      "border-color": "rgb(228, 235, 232)",
+      "color": "rgb(229, 231, 236)",
+      "background-color": "rgb(26, 29, 34)",
+      "border-color": "rgb(229, 231, 236)",
       "border-width": "0px",
       "box-shadow": "rgba(0, 0, 0, 0.25) 0px 1px 2px 0px, rgba(0, 0, 0, 0.19) 0px 6px 22px 0px",
       "border-radius": "10px",
@@ -531,9 +531,9 @@
       "line-height": "16.8px"
     },
     "changeCount": {
-      "color": "rgb(149, 165, 159)",
-      "background-color": "rgb(36, 48, 43)",
-      "border-color": "rgb(149, 165, 159)",
+      "color": "rgb(154, 160, 171)",
+      "background-color": "rgb(37, 40, 48)",
+      "border-color": "rgb(154, 160, 171)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "6px",
@@ -543,9 +543,9 @@
       "line-height": "15.4px"
     },
     "inlineCode": {
-      "color": "rgb(228, 235, 232)",
-      "background-color": "rgb(29, 38, 34)",
-      "border-color": "rgb(42, 53, 49)",
+      "color": "rgb(229, 231, 236)",
+      "background-color": "rgb(30, 33, 39)",
+      "border-color": "rgb(43, 46, 54)",
       "border-width": "1px",
       "box-shadow": "none",
       "border-radius": "6px",
@@ -555,9 +555,9 @@
       "line-height": "21.6px"
     },
     "toolbarIcon": {
-      "color": "rgb(149, 165, 159)",
+      "color": "rgb(154, 160, 171)",
       "background-color": "rgba(0, 0, 0, 0)",
-      "border-color": "rgb(149, 165, 159)",
+      "border-color": "rgb(154, 160, 171)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "14px",
@@ -567,9 +567,9 @@
       "line-height": "18.2px"
     },
     "toolOpen": {
-      "color": "rgb(228, 235, 232)",
-      "background-color": "rgb(29, 38, 34)",
-      "border-color": "rgb(42, 53, 49)",
+      "color": "rgb(229, 231, 236)",
+      "background-color": "rgb(30, 33, 39)",
+      "border-color": "rgb(43, 46, 54)",
       "border-width": "1px",
       "box-shadow": "none",
       "border-radius": "14px",
@@ -579,9 +579,9 @@
       "line-height": "18px"
     },
     "toolSummary": {
-      "color": "rgb(149, 165, 159)",
+      "color": "rgb(154, 160, 171)",
       "background-color": "rgba(0, 0, 0, 0)",
-      "border-color": "rgb(149, 165, 159)",
+      "border-color": "rgb(154, 160, 171)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "0px",
@@ -591,9 +591,9 @@
       "line-height": "18px"
     },
     "toolOutput": {
-      "color": "rgb(228, 235, 232)",
+      "color": "rgb(229, 231, 236)",
       "background-color": "rgba(0, 0, 0, 0)",
-      "border-color": "rgb(42, 53, 49) rgb(228, 235, 232) rgb(228, 235, 232)",
+      "border-color": "rgb(43, 46, 54) rgb(229, 231, 236) rgb(229, 231, 236)",
       "border-width": "1px 0px 0px",
       "box-shadow": "none",
       "border-radius": "0px",
@@ -603,9 +603,9 @@
       "line-height": "18px"
     },
     "toolCopy": {
-      "color": "rgb(149, 165, 159)",
+      "color": "rgb(154, 160, 171)",
       "background-color": "rgba(0, 0, 0, 0)",
-      "border-color": "rgb(149, 165, 159)",
+      "border-color": "rgb(154, 160, 171)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "10px",
@@ -615,9 +615,9 @@
       "line-height": "15.4px"
     },
     "toolRerun": {
-      "color": "rgb(149, 165, 159)",
+      "color": "rgb(154, 160, 171)",
       "background-color": "rgba(0, 0, 0, 0)",
-      "border-color": "rgb(149, 165, 159)",
+      "border-color": "rgb(154, 160, 171)",
       "border-width": "0px",
       "box-shadow": "none",
       "border-radius": "999px",
@@ -627,9 +627,9 @@
       "line-height": "15.4px"
     },
     "modelPopover": {
-      "color": "rgb(228, 235, 232)",
-      "background-color": "rgb(25, 33, 30)",
-      "border-color": "rgb(42, 53, 49)",
+      "color": "rgb(229, 231, 236)",
+      "background-color": "rgb(26, 29, 34)",
+      "border-color": "rgb(43, 46, 54)",
       "border-width": "1px",
       "box-shadow": "rgba(0, 0, 0, 0.5) 0px 18px 50px 0px, rgba(0, 0, 0, 0.25) 0px 2px 6px 0px",
       "border-radius": "16px",
@@ -639,9 +639,9 @@
       "line-height": "19.5px"
     },
     "primary": {
-      "color": "rgb(14, 31, 24)",
-      "background-color": "rgb(116, 199, 163)",
-      "border-color": "rgb(116, 199, 163)",
+      "color": "rgb(17, 19, 48)",
+      "background-color": "rgb(162, 166, 255)",
+      "border-color": "rgb(162, 166, 255)",
       "border-width": "1px",
       "box-shadow": "none",
       "border-radius": "10px",
@@ -651,9 +651,9 @@
       "line-height": "16.8px"
     },
     "modal": {
-      "color": "rgb(228, 235, 232)",
-      "background-color": "rgb(25, 33, 30)",
-      "border-color": "rgb(42, 53, 49)",
+      "color": "rgb(229, 231, 236)",
+      "background-color": "rgb(26, 29, 34)",
+      "border-color": "rgb(43, 46, 54)",
       "border-width": "1px",
       "box-shadow": "rgba(0, 0, 0, 0.5) 0px 18px 50px 0px, rgba(0, 0, 0, 0.25) 0px 2px 6px 0px",
       "border-radius": "22px",
@@ -663,9 +663,9 @@
       "line-height": "19.5px"
     },
     "modalItem": {
-      "color": "rgb(228, 235, 232)",
-      "background-color": "rgb(25, 33, 30)",
-      "border-color": "rgb(228, 235, 232)",
+      "color": "rgb(229, 231, 236)",
+      "background-color": "rgb(26, 29, 34)",
+      "border-color": "rgb(229, 231, 236)",
       "border-width": "0px",
       "box-shadow": "rgba(0, 0, 0, 0.25) 0px 1px 2px 0px, rgba(0, 0, 0, 0.19) 0px 6px 22px 0px",
       "border-radius": "10px",
