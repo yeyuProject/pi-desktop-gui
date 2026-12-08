@@ -306,8 +306,13 @@ try {
     await latest.click();
     await expect(latest).toHaveCount(0);
     await screenshot(`ask-single-${style}.png`);
-    if (style === 'classic')
+    if (style === 'classic') {
+      // README 截图不带上一步留下的通知。
+      for (const close of await page.getByRole('button', { name: '关闭通知', exact: true }).all())
+        await close.click({ timeout: 2000 }).catch(() => {});
+      await expect(page.locator('.toast')).toHaveCount(0, { timeout: 15000 });
       await page.screenshot({ path: path.resolve('docs/assets/screenshots/ask-panel.png') });
+    }
     await panel()
       .getByRole('radio', { name: /SQLite/ })
       .click();
