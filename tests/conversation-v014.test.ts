@@ -320,16 +320,26 @@ test('collapsed pastes preserve insertion order and offsets across normal text e
   );
 });
 
-test('prompt parameter serialization round-trips the actual Pi 1.1 parser', () => {
-  const values = ['src/a.ts', 'two words', 'a"b\'c', 'C:\\folder\\file', '你好\n继续'];
+test('prompt parameter serialization round-trips the bundled and the installed Pi parser', () => {
+  const values = [
+    'src/a.ts',
+    'two words',
+    'a"b',
+    "doesn't",
+    'C:\\folder\\file',
+    'C:\\Program Files\\',
+    '你好\n继续',
+  ];
   const serialized = formatPromptArguments(values);
   assert.deepEqual(parsePromptArguments(serialized), values);
+  // CI 的兼容性检查会换装最新 Pi，这里同时覆盖 1.5.1 起的新读法。
   assert.deepEqual(parseCommandArgs(serialized), values);
   assert.deepEqual(parseArgumentHint('<目标文件> [关注点]'), [
     { label: '目标文件', required: true },
     { label: '关注点', required: false },
   ]);
   assert.throws(() => formatPromptArguments(['', 'second']), /按顺序/);
+  assert.throws(() => formatPromptArguments(['a"b\'c']), /单引号和双引号/);
 });
 
 test('search covers early pages, thinking, reference ranges and tool arguments/output', () => {
