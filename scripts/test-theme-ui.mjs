@@ -518,9 +518,15 @@ try {
           document.documentElement.dataset.style === style,
         { theme: expected, style },
       );
+      // 风格、材质（UI21 起所有风格都有）和只剩浅色、深色、跟随系统的主题各自计数。
       assert.equal(
-        await settings.locator('.theme-options').getByRole('button').count(),
-        UI_STYLES.length + 3,
+        await settings.getByRole('group', { name: '界面风格' }).getByRole('button').count(),
+        UI_STYLES.length,
+      );
+      assert.equal(await settings.getByRole('group', { name: '材质' }).getByRole('button').count(), 2);
+      assert.equal(
+        await settings.locator('.theme-options:not([role="group"])').getByRole('button').count(),
+        3,
       );
       await eventually(
         bootstrap,
