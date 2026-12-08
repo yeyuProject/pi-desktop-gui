@@ -277,22 +277,20 @@ export function conversationTurns(
         : message.content.some((block) => block.type === 'text' && block.text?.trim()))
     )
       current.replyIndex = index;
-    if (
-      message.errorMessage ||
-      message.isError ||
-      (message.role === 'bashExecution' && Number(message.exitCode))
-    )
-      current.failed = true;
+    // 只看这一轮最后一条回复。中途的工具报错和非 0 退出码（grep 没搜到、diff 有差异）
+    // 不算失败；手动停止的回复也带 errorMessage，但不是失败。
+    if (message.role === 'assistant')
+      current.failed = Boolean(message.errorMessage) && message.stopReason !== 'aborted';
     if (message.role === 'toolResult') {
       const tool = toolFor(message);
       current.modified ||= tool.name === 'write' || tool.name === 'edit';
-      current.failed ||= tool.status === 'error';
       const counts = countChanges(tool);
       current.added += counts.added;
       current.removed += counts.removed;
     }
   }
-  if (running && turns.length) turns.at(-1)!.replyIndex = undefined;
+  // 运行中的一轮还没有结果；自动重试前的报错也不提前标失败。
+  if (running && turns.length) Object.assign(turns.at(-1)!, { replyIndex: undefined, failed: false });
   return turns;
 }
 

@@ -313,7 +313,7 @@ export const TurnOutline = memo(function TurnOutline({
                     `第 ${turn.turn} 轮：${turn.title}`,
                     ...(turn.added ? [`新增 ${turn.added} 行`] : []),
                     ...(turn.removed ? [`删除 ${turn.removed} 行`] : []),
-                    ...(turn.failed ? ['有失败'] : []),
+                    ...(turn.failed ? ['失败'] : []),
                   ].join('，')}
                   aria-current={selected ? 'step' : undefined}
                   onClick={() => jump(turn.index)}

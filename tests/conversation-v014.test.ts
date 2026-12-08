@@ -448,7 +448,61 @@ test('recovery does not hide errors from other turns, final failures, aborted re
     displayed.some((message) => message.errorMessage === 'Recovered error'),
     false,
   );
-  assert.equal(conversationTurns(displayed, () => tool('read', 'read', 'error'))[1].failed, true);
+  assert.deepEqual(
+    conversationTurns(displayed, () => tool('read', 'read', 'error')).map((turn) => turn.failed),
+    [true, false, true, false],
+  );
+});
+
+test('a turn is failed only when its final reply failed', () => {
+  const tools: Record<string, ToolActivity> = {
+    grep: tool('grep', 'grep', 'error'),
+    badEdit: tool('badEdit', 'edit', 'error'),
+    goodEdit: { ...tool('goodEdit', 'edit'), patch: '+fixed' },
+  };
+  const call = (id: string): Message => ({
+    role: 'assistant',
+    content: [{ type: 'toolCall', id, name: tools[id].name }],
+    stopReason: 'toolUse',
+  });
+  const result = (id: string): Message => ({
+    role: 'toolResult',
+    toolCallId: id,
+    content: 'Command exited with code 1',
+    isError: tools[id].status === 'error',
+  });
+  const reply = (text: string): Message => ({ role: 'assistant', content: text, stopReason: 'stop' });
+  const messages: Message[] = [
+    { role: 'user', content: 'grep finds nothing' },
+    call('grep'),
+    result('grep'),
+    reply('Nothing matched.'),
+    { role: 'user', content: 'diff reports a difference' },
+    { role: 'bashExecution', content: '', command: 'diff a b', exitCode: 1, output: 'a b differ' },
+    reply('The files differ.'),
+    { role: 'user', content: 'edit retried' },
+    call('badEdit'),
+    result('badEdit'),
+    call('goodEdit'),
+    result('goodEdit'),
+    reply('Fixed on the second try.'),
+    { role: 'user', content: 'stopped by the user' },
+    { role: 'assistant', content: 'Partial', stopReason: 'aborted', errorMessage: 'Request was aborted' },
+    { role: 'user', content: 'final request timed out' },
+    call('grep'),
+    result('grep'),
+    { role: 'assistant', content: [], stopReason: 'error', errorMessage: 'Request timed out.' },
+  ];
+  const lookup = (message: Message) => tools[message.toolCallId ?? ''];
+  const turns = conversationTurns(messages, lookup);
+  assert.deepEqual(
+    turns.map((turn) => turn.failed),
+    [false, false, false, false, true],
+  );
+  assert.equal(turns[2].modified, true);
+  assert.equal(turns[2].added, 1);
+  // 等待自动重试时还没有结果。
+  assert.equal(conversationTurns(messages, lookup, true).at(-1)!.failed, false);
 });
 
 test('only consecutive completed read-only tools group; writes, commands, failures and expanded tools stay visible', () => {
@@ -477,7 +531,8 @@ test('only consecutive completed read-only tools group; writes, commands, failur
     lookup,
   );
   assert.equal(turns[0].modified, true);
-  assert.equal(turns[0].failed, true);
+  // 失败的工具不代表这一轮失败。
+  assert.equal(turns[0].failed, false);
   assert.equal(turns[1].index, messages.length + 1);
 });
 
@@ -518,7 +573,7 @@ test('cached historical patch counts stay correct after late completion, replace
   assert.equal(stats().added, 2);
   edit.status = 'error';
   edit.patch = '+replacement';
-  assert.equal(stats().failed, true);
+  assert.equal(stats().failed, false);
   assert.equal(stats().added, 1);
   assert.equal(stats().removed, 0);
   edit.patch = '';

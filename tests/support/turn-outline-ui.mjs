@@ -28,8 +28,9 @@ function fixtureMessages() {
   for (let index = 0; index < prompts.length; index++) {
     const timestamp = 1700000000000 + index * 100;
     messages.push({ role: 'user', content: prompts[index], timestamp });
-    if (index === 1 || index === 6 || index === 4) {
-      const failed = index === 4;
+    // 第 5 轮读取失败后回复也失败；第 13 轮只是中途读取失败，之后正常回复，不算失败。
+    if (index === 1 || index === 6 || index === 4 || index === 12) {
+      const failed = index === 4 || index === 12;
       const toolCallId = `outline-tool-${index}`;
       const toolName = failed ? 'read' : 'edit';
       messages.push({
@@ -53,7 +54,9 @@ function fixtureMessages() {
       role: 'assistant',
       content: `轮次 ${index + 1} 的本地展示数据。\n\n${'用于核对滚动位置和目录跳转。'.repeat(15)}`,
       timestamp: timestamp + 3,
-      ...(index === 8 ? { stopReason: 'error', errorMessage: 'Local outline fixture failure.' } : {}),
+      ...(index === 4 || index === 8
+        ? { stopReason: 'error', errorMessage: 'Local outline fixture failure.' }
+        : {}),
     });
   }
   return messages;
@@ -200,6 +203,7 @@ export async function verifyTurnOutlineUI({ app, page, output }) {
   await expect(row(7).locator('.turn-removed')).toHaveText('−1');
   await expect(row(7).locator('.turn-added')).toHaveCount(0);
   await expect(row(5).locator('.turn-failed-label')).toHaveText('失败');
+  await expect(row(13).locator('.turn-failed-label')).toHaveCount(0);
   for (const [selector, variable] of [
     ['.turn-title-text', '--ink'],
     ['.turn-added', '--success'],
