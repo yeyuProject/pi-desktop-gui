@@ -157,6 +157,9 @@ try {
     platform: 'node',
     format: 'esm',
     outfile: testBridge,
+    banner: {
+      js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);",
+    },
     external: ['@earendil-works/pi-coding-agent', '@earendil-works/pi-ai/compat'],
     plugins: [
       {

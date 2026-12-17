@@ -16,6 +16,7 @@ const listeners = new Set<() => void>();
 const MAX_CACHED = 2000;
 
 let enabled = true;
+let markTerms = true;
 /** 知识库变化、开关切换时加一，让已经渲染的文字重新认词。 */
 let revision = 0;
 const annotations = new Map<string, LacunaAnnotation>();
@@ -51,9 +52,10 @@ api?.onEvent?.((event) => {
 });
 
 /** 由工作台在设置变化时调用：关掉时不再认词，面板也关掉。 */
-export function setLacunaEnabled(on: boolean) {
-  if (on === enabled) return;
+export function setLacunaEnabled(on: boolean, mark: boolean) {
+  if (on === enabled && mark === markTerms) return;
   enabled = on;
+  markTerms = mark;
   if (!on) panel = undefined;
   reset();
   emit();
@@ -93,8 +95,8 @@ async function flush() {
 
 /** 一段 Markdown 的认词结果。还没拿到、功能关闭或文字太长时返回 undefined。 */
 export function useLacunaAnnotation(text: string, on = true): LacunaAnnotation | undefined {
-  const active = on && enabled && text.length <= LACUNA_MAX_TEXT_LENGTH;
   const current = useSyncExternalStore(subscribe, () => revision);
+  const active = on && enabled && markTerms && text.length <= LACUNA_MAX_TEXT_LENGTH;
   const annotation = useSyncExternalStore(subscribe, () => (active ? annotations.get(text) : undefined));
   useEffect(() => {
     if (active && !annotation) request(text);

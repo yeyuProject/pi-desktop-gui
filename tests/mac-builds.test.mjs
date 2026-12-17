@@ -6,7 +6,7 @@ import os from 'node:os';
 import { randomUUID } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import yaml from 'js-yaml';
+import yaml from 'yaml';
 import {
   macBuildOutput,
   macTestApp,
@@ -130,7 +130,7 @@ test('native Mac test registration is removed and repeated cleanup is harmless',
 });
 
 test('release upload paths follow each platform output without uploading unpacked apps', async () => {
-  const workflow = yaml.load(
+  const workflow = yaml.parse(
     await fs.readFile(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8'),
   );
   const job = workflow.jobs.package;

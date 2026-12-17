@@ -118,6 +118,7 @@ export interface Settings {
   notifyOnApproval?: boolean;
   notifyOnError?: boolean;
   /** 在对话里标出知溯知识库中问过的词，悬停显示解释。 */
+  lacunaEnabled: boolean;
   lacunaTerms: boolean;
 }
 export interface AppState {
@@ -375,6 +376,7 @@ export interface SessionMatch {
 }
 export type MessageAction = 'edit' | 'regenerate' | 'fork';
 export interface Environment {
+  lacunaPackage?: string;
   piPath: string;
   version?: string;
   supported: boolean;

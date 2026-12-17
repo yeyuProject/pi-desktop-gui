@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import yaml from 'js-yaml';
+import yaml from 'yaml';
 
 /** Validate the artifacts that the native updater will trust before publishing a release. */
 export async function verifyUpdateMetadata(directory, version, required = []) {
@@ -12,7 +12,7 @@ export async function verifyUpdateMetadata(directory, version, required = []) {
   const manifests = entries.filter((name) => /^latest(?:-linux|-mac)?\.yml$/.test(name));
   if (!manifests.length) throw new Error('No update metadata found');
   for (const name of manifests) {
-    const manifest = yaml.load(await fs.readFile(path.join(directory, name), 'utf8'));
+    const manifest = yaml.parse(await fs.readFile(path.join(directory, name), 'utf8'));
     if (manifest.version !== version)
       throw new Error(`${name}: expected version ${version}, got ${manifest.version}`);
     if (!Array.isArray(manifest.files) || !manifest.files.length) throw new Error(`${name}: missing files`);

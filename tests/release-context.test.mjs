@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import yaml from 'js-yaml';
+import yaml from 'yaml';
 import { verifiedMainRun } from '../scripts/verified-main-run.mjs';
 import { validateRelease } from '../scripts/validate-release.mjs';
 
@@ -39,7 +39,7 @@ test('release context accepts only the exact version and checked-out workflow SH
 });
 
 test('packaging requires completed tests, a verified main push, or an explicit manual opt-out', () => {
-  const workflow = yaml.load(fs.readFileSync('.github/workflows/ci.yml', 'utf8'));
+  const workflow = yaml.parse(fs.readFileSync('.github/workflows/ci.yml', 'utf8'));
   const expression = workflow.jobs.package.if
     .trim()
     .replace(/^\$\{\{\s*|\s*\}\}$/g, '')
@@ -115,7 +115,7 @@ test('packaging requires completed tests, a verified main push, or an explicit m
 });
 
 test('manual release defaults to test gates, pins checkouts and cannot overwrite tags', () => {
-  const workflow = yaml.load(fs.readFileSync('.github/workflows/ci.yml', 'utf8'));
+  const workflow = yaml.parse(fs.readFileSync('.github/workflows/ci.yml', 'utf8'));
   assert.equal(workflow.on.workflow_dispatch.inputs.release_tag.default, '');
   assert.equal(workflow.on.workflow_dispatch.inputs.release_tag.required, false);
   assert.equal(workflow.on.workflow_dispatch.inputs.skip_tests.default, false);

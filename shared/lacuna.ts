@@ -1,6 +1,6 @@
 /**
  * 知溯（lacuna）术语解释：主进程和界面共用的数据结构。
- * 主进程加载本机安装的 lacuna 库认词，界面只拿结果（lacuna ADR-0007、ADR-0009）。
+ * 主进程使用内置知识库认词，界面只拿结果。
  */
 
 /** 悬停预览需要的信息。 */
@@ -63,7 +63,7 @@ export interface LacunaGraph {
 export type LacunaGraphResult = { graph: LacunaGraph } | { reason: string };
 
 export type LacunaStatus =
-  | { available: true; scope: 'project' | 'personal'; root: string; nodeCount: number; revision: number }
+  | { available: true; scope: 'personal'; root: string; nodeCount: number; revision: number }
   | { available: false; reason: string };
 
 /** 一次最多认多少段文字、每段多长，防止渲染进程传入过多数据。 */

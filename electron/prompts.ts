@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
-import yaml from 'js-yaml';
+import yaml from 'yaml';
 import { samePath } from './platform';
 import { canonicalWritePath, isWithinDirectory } from './approval-paths';
 import type { ResourceItem } from '../shared/types';
@@ -79,7 +79,7 @@ function parseTemplate(raw: string) {
   if (match) {
     let data: unknown;
     try {
-      data = yaml.load(match[1]);
+      data = yaml.parse(match[1]);
     } catch (error) {
       throw new Error('模板开头的 YAML 说明无法解析，请先在文件中修正后重试', { cause: error });
     }
@@ -218,7 +218,7 @@ export async function savePromptTemplate(
     frontmatter.description = input.description;
     if (input.argumentHint) frontmatter['argument-hint'] = input.argumentHint;
     else delete frontmatter['argument-hint'];
-    raw = '---\n' + yaml.dump(frontmatter, { lineWidth: -1, noRefs: true }) + '---\n' + input.body;
+    raw = '---\n' + yaml.stringify(frontmatter, { lineWidth: 0, aliasDuplicateObjects: false }) + '---\n' + input.body;
   }
   await fs.mkdir(path.dirname(target), { recursive: true });
   await checkTarget(context, input.scope, input.name);

@@ -50,8 +50,8 @@ export default function App() {
   const { state, compact, columns, error } = model;
   // 知溯只有一个知识库，和当前会话无关，这里只跟着设置里的开关走。
   useEffect(() => {
-    setLacunaEnabled(state?.settings.lacunaTerms !== false);
-  }, [state?.settings.lacunaTerms]);
+    setLacunaEnabled(state?.settings.lacunaEnabled !== false, state?.settings.lacunaTerms !== false);
+  }, [state?.settings.lacunaEnabled, state?.settings.lacunaTerms]);
   // “这是什么意思”：把问题追加到输入框并聚焦，和“询问这处变更”一样由用户确认后发送。
   const askHunk = useRef(model.messageContext.askHunk);
   askHunk.current = model.messageContext.askHunk;

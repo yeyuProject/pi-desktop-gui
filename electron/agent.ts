@@ -24,7 +24,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { EventEmitter } from 'node:events';
 import { randomUUID } from 'node:crypto';
-import { load as loadYaml } from 'js-yaml';
+import { parse as loadYaml } from 'yaml';
 import { PiRpc } from './rpc';
 import { agentDirectory, preparePi } from './environment';
 import { Store, readSessionFile } from './store';
@@ -181,6 +181,7 @@ export class AgentService extends EventEmitter {
   private crashCleanup = Promise.resolve();
   private unsafeExit = false;
   private processAgentDir?: string;
+  private processLacunaEnabled = true;
   private switchEvents?: any[];
   private switchStarted = false;
   // Pi allocates a path before its first message creates the file. Never infer this on resume.
@@ -1164,6 +1165,7 @@ export class AgentService extends EventEmitter {
       this.runtime.connected &&
       this.runtime.cwd &&
       samePath(cwd, this.runtime.cwd) &&
+      this.processLacunaEnabled === this.store.state.settings.lacunaEnabled &&
       !legacyDirectory
     ) {
       const previousStatus = this.runtime.status;
@@ -1230,6 +1232,12 @@ export class AgentService extends EventEmitter {
         PI_TELEMETRY: '0',
         PI_DESKTOP_APPROVAL: session.approvalMode ?? 'auto',
         PI_DESKTOP_CHECKPOINTS: '1',
+        PI_DESKTOP_LACUNA_SKILLS: this.store.state.settings.lacunaEnabled
+          ? path.join(
+              this.developmentRoot ?? (process.versions.electron ? process.resourcesPath : process.cwd()),
+              'resources/lacuna/skills',
+            )
+          : '',
         PI_DESKTOP_TEAM_ENABLED: session.teamEnabled && !session.team ? '1' : '0',
         ...piShellEnvironment(environment.bash),
       };
@@ -1246,6 +1254,7 @@ export class AgentService extends EventEmitter {
       // Pi searches PATH after conventional Git locations. Prefer the Git Bash we detected,
       // including installations on another drive, over Windows' legacy WSL bash launcher.
       rpc.start(resolved.spec, cwd, args, shellEnv);
+      this.processLacunaEnabled = Boolean(shellEnv.PI_DESKTOP_LACUNA_SKILLS);
       await this.rebindSession(sessionId, resuming);
       this.recordSwitch('restart', started, reason);
     } catch (e) {

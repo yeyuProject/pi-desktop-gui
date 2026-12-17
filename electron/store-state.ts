@@ -33,6 +33,7 @@ export const defaultSettings: Settings = {
   updateMirror: '',
   notifyOnApproval: true,
   notifyOnError: true,
+  lacunaEnabled: true,
   lacunaTerms: true,
 };
 export const emptyState = (): AppState => ({

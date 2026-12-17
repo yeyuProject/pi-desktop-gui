@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-import yaml from 'js-yaml';
+import yaml from 'yaml';
 import { serializePromptTemplate, validatePromptTemplate, type PromptTemplateInput } from '../shared/prompts';
 import {
   readPromptTemplate,
@@ -34,7 +34,7 @@ function resource(file: string, scope = 'project'): ResourceItem {
 test('template frontmatter uses standard YAML strings and native Pi placeholders', () => {
   const raw = serializePromptTemplate(input);
   const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(raw)!;
-  assert.deepEqual(yaml.load(match[1]), {
+  assert.deepEqual(yaml.parse(match[1]), {
     description: input.description,
     'argument-hint': input.argumentHint,
   });

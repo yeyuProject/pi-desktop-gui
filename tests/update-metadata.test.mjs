@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { createHash } from 'node:crypto';
-import yaml from 'js-yaml';
+import yaml from 'yaml';
 import { Platform } from 'electron-builder';
 import electronUpdater from 'electron-updater';
 import writeWindowsUpdateConfig from '../scripts/after-pack.mjs';
@@ -57,7 +57,7 @@ test('release validation rejects wrong versions, damaged assets, missing blockma
     bytes = Buffer.from('fixture installer');
   const entry = { url, size: bytes.length, sha512: createHash('sha512').update(bytes).digest('base64') };
   const write = (files = [entry], version = '0.9.0', name = 'latest.yml') =>
-    fs.writeFile(path.join(dir, name), yaml.dump({ version, files }));
+    fs.writeFile(path.join(dir, name), yaml.stringify({ version, files }));
   await fs.writeFile(path.join(dir, url), bytes);
   await fs.writeFile(path.join(dir, url + '.blockmap'), 'fixture');
   await write();

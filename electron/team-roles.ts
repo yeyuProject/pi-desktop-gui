@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
-import yaml from 'js-yaml';
+import yaml from 'yaml';
 import { canonicalWritePath, isWithinDirectory } from './approval-paths';
 import { samePath } from './platform';
 import { isTeamRole, validRoleName, type TeamRole, type TeamRoleInput } from '../shared/team';
@@ -46,7 +46,7 @@ export function parseTeamRole(raw: string, source: TeamRole['source'], file?: st
   if (!match) throw new Error('角色文件需要 YAML 开头说明。');
   let front: unknown;
   try {
-    front = yaml.load(match[1]);
+    front = yaml.parse(match[1]);
   } catch (error) {
     throw new Error('角色的 YAML 说明无法解析，请检查格式。', { cause: error });
   }

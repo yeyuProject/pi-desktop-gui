@@ -1,3 +1,4 @@
+import { registerLacuna } from './lacuna/tools';
 import { registerDesktopTeam } from './pi-team';
 import { registerDesktopPlan } from './pi-plan';
 import { registerDesktopAsk } from './pi-ask';
@@ -38,6 +39,7 @@ import {
 } from '../shared/approval';
 
 export default function desktopBridge(pi: ExtensionAPI) {
+  const lacuna = registerLacuna(pi, process.env.PI_DESKTOP_LACUNA_SKILLS);
   let authAbort: AbortController | undefined;
   let sideChat: { id: string; controller: AbortController } | undefined;
   let approvalMode: ApprovalMode =
@@ -113,6 +115,7 @@ export default function desktopBridge(pi: ExtensionAPI) {
     };
   }
   pi.on('tool_call', async (event, ctx) => {
+    if (lacuna.has(event.toolName)) return;
     const blocked = await approve(event.toolName, event.input, ctx);
     if (blocked) return blocked;
     if (!['edit', 'write', 'bash', 'powershell', 'desktop_team_dispatch'].includes(event.toolName)) return;

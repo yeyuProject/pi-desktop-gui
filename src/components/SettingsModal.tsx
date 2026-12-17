@@ -43,6 +43,7 @@ const draftKeys = [
   'material',
   'solidOnBattery',
   'expandThinking',
+  'lacunaEnabled',
   'lacunaTerms',
   'fontScale',
   'sidebarWidth',
@@ -190,6 +191,7 @@ export function SettingsModal(
     'inspectorWidth',
     'inspectorSplit',
     'expandThinking',
+    'lacunaEnabled',
     'lacunaTerms',
   ] as const;
   const appearance = (value: NonNullable<typeof prefs>) => {
@@ -794,15 +796,29 @@ export function SettingsModal(
                   <label className="check-row">
                     <input
                       type="checkbox"
-                      checked={prefs.lacunaTerms !== false}
+                      checked={prefs.lacunaEnabled}
+                      onChange={(e) => appearance({ ...prefs, lacunaEnabled: e.target.checked })}
+                    />
+                    <span>
+                      知溯<small>在知识图中查看选题和难词。工具和学习技能的开关在新会话生效。</small>
+                    </span>
+                  </label>
+                  {environment?.lacunaPackage && (
+                    <p>
+                      检测到旧版知溯。请运行 <code>pi remove "{environment.lacunaPackage}"</code>
+                      ，避免同时加载两套技能。通过 npm link 安装的 lacuna 命令也可以卸载。
+                    </p>
+                  )}
+                  <label className="check-row">
+                    <input
+                      type="checkbox"
+                      disabled={!prefs.lacunaEnabled}
+                      checked={prefs.lacunaTerms}
                       onChange={(e) => appearance({ ...prefs, lacunaTerms: e.target.checked })}
                     />
                     <span>
                       标出知溯里问过的词
-                      <small>
-                        助手回复里出现知溯知识库中记下的词时加上下划线，鼠标停留显示解释，点击查看完整解释。需要本机安装
-                        lacuna
-                      </small>
+                      <small>助手回复里出现记下的词时加上下划线，鼠标停留显示解释，点击查看完整解释。</small>
                     </span>
                   </label>
                   <label className="field-label">

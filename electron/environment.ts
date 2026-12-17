@@ -141,6 +141,7 @@ async function inspectEnvironment(settings: Settings, developmentRoot?: string):
     const config = JSON.parse(
       (await fs.readFile(path.join(result.agentDir, 'settings.json'), 'utf8')).replace(/^\uFEFF/, ''),
     );
+    result.lacunaPackage = legacyLacunaPackage(config.packages);
     if (typeof config.shellPath === 'string' && (await exists(config.shellPath)))
       shellPath = config.shellPath;
   } catch {}
@@ -233,4 +234,13 @@ export async function preparePi(settings: Settings, developmentRoot?: string) {
 
 export async function requireSupportedPi(settings: Settings, developmentRoot?: string) {
   return (await preparePi(settings, developmentRoot)).environment;
+}
+
+export function legacyLacunaPackage(packages: unknown) {
+  if (!Array.isArray(packages)) return;
+  for (const entry of packages as unknown[]) {
+    const source = entry && typeof entry === 'object' && 'source' in entry ? entry.source : entry;
+    if (typeof source === 'string' && /(?:^|[\\/])lacuna[\\/]adapters[\\/]pi[\\/]?$/i.test(source))
+      return source;
+  }
 }

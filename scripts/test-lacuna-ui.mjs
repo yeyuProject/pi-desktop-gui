@@ -1,4 +1,4 @@
-// 知溯术语解释：真实 Electron 渲染进程，模拟的知溯知识库。
+// 知溯术语解释：真实 Electron 渲染进程，临时知识库和真实 Pi 工具。
 // 检查：助手回复里问过的词带下划线（代码和链接里的不标）、悬停显示简短解释、点击打开解释卡片、
 // 卡片里的词能接着点开并显示路径、在卡片和对话里选中文字问“这是什么意思”会把问题填进输入框、
 // 顶栏打开知识图（默认关系图，可切到大纲）并从中打开卡片、切换会话时知识图不关、
@@ -11,6 +11,11 @@ import { expect } from 'playwright/test';
 import { launchApp, closeApp } from '../tests/support/desktop-app.mjs';
 import { workbenchFixture } from '../tests/support/workbench-fixture.mjs';
 import { startReadmeServer } from './readme-server.mjs';
+
+import { runLacunaAgent } from '../tests/support/lacuna-agent.mjs';
+import { LacunaService } from '../electron/lacuna.ts';
+import { createLacunaHandlers } from '../electron/ipc/lacuna-handlers.ts';
+import { addTool } from '../electron/lacuna/tools.ts';
 
 const output = path.resolve('test-results');
 const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pi-lacuna-ui-'));
@@ -39,84 +44,25 @@ const messages = [
       '实验记录在[这份报告](file:///tmp/lacuna-report.md)里。',
   },
 ].map((message, index) => ({ ...message, timestamp: 1800000000000 + index }));
-const nodes = {
-  vae: {
-    id: 'vae',
-    title: '变分自编码器',
-    aliases: ['VAE'],
-    type: 'concept',
-    summary: '把数据压成隐变量的分布，再从隐变量还原出数据。',
-    body: '把数据压成隐变量的分布，再从隐变量还原出数据。\n\n训练时用变分推断求近似。',
-    dependsOn: [{ id: 'latent', title: '隐变量' }],
-    dependedBy: [{ id: 'topic', title: '如何优化 GPT-SoVITS 的效果？' }],
-  },
-  latent: {
-    id: 'latent',
-    title: '隐变量',
-    aliases: ['latent variable'],
-    type: 'concept',
-    summary: '没有直接观测到、由模型自己学出来的变量。',
-    body: '没有直接观测到、由模型自己学出来的变量。',
-    dependsOn: [],
-    dependedBy: [
-      { id: 'vae', title: '变分自编码器' },
-      { id: 'zero', title: '零样本' },
-    ],
-  },
-  zero: {
-    id: 'zero',
-    title: '零样本',
-    aliases: ['zero-shot'],
-    type: 'concept',
-    summary: '不针对目标专门训练，只凭一段参考样例就完成任务。',
-    body: '不针对目标专门训练，只凭一段参考样例就完成任务。',
-    dependsOn: [{ id: 'latent', title: '隐变量' }],
-    dependedBy: [{ id: 'topic', title: '如何优化 GPT-SoVITS 的效果？' }],
-  },
-  topic: {
-    id: 'topic',
-    title: '如何优化 GPT-SoVITS 的效果？',
-    aliases: [],
-    type: 'topic',
-    summary: '选题。',
-    body: '选题。',
-    dependsOn: [
-      { id: 'vae', title: '变分自编码器' },
-      { id: 'zero', title: '零样本' },
-    ],
-    dependedBy: [],
-  },
-};
-// 知识图面板的数据：选题 → 变分自编码器 → 隐变量，选题 → 零样本 → 隐变量。
-const item = (id, children = []) => ({ id, title: nodes[id].title, type: nodes[id].type, children });
-const graph = {
-  outline: {
-    topics: [
-      item('topic', [item('vae', [item('latent')]), item('zero', [{ ...item('latent'), repeated: true }])]),
-    ],
-    loose: [],
-  },
-  nodes: Object.values(nodes).map(({ id, title, type }) => ({ id, title, type })),
-  edges: [
-    { from: 'topic', to: 'vae' },
-    { from: 'vae', to: 'latent' },
-    { from: 'topic', to: 'zero' },
-    { from: 'zero', to: 'latent' },
-  ],
-};
+process.env.PI_OFFLINE = '1';
+process.env.LACUNA_HOME = path.join(dir, 'knowledge');
+process.env.PI_DESKTOP_DATA_DIR = path.join(dir, 'app-data');
+const lacuna = new LacunaService((event) => page.evaluate((event) => window.notifyLacuna?.(event), event));
+const { handlers } = createLacunaHandlers({ lacuna, text: (value) => value });
 
-// 模拟主进程的认词：最长的叫法优先，跳过反引号里的代码（真实规则在 lacuna 里，这里只要给出确定的结果）。
-const install = ({ messages, nodes, graph }) => {
+const install = ({ messages, history }) => {
   const original = window.desktop.invoke;
   const query = new URLSearchParams(location.search);
   const streaming = query.has('stream');
+  if (query.has('agent')) messages = history;
+  const listeners = new Set();
+  window.desktop.onEvent = (listener) => {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  };
+  window.notifyLacuna = (event) => listeners.forEach((listener) => listener(event));
   if (streaming) {
     messages.at(-1).content = '**前一段**\n\n接下来解释 VAE。';
-    const listeners = new Set();
-    window.desktop.onEvent = (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    };
     window.finishLacunaReply = () => {
       for (const listener of listeners) {
         listener({
@@ -135,29 +81,6 @@ const install = ({ messages, nodes, graph }) => {
       }
     };
   }
-  // 和真实的 lacuna 一样，选题不参与认词。
-  const names = Object.values(nodes)
-    .filter((node) => node.type !== 'topic')
-    .flatMap((node) => [node.title, ...node.aliases].map((name) => [name, node.id]))
-    .sort((a, b) => b[0].length - a[0].length);
-  const annotate = (text) => {
-    const matches = [];
-    for (const [name, id] of names) {
-      for (let start = text.indexOf(name); start !== -1; start = text.indexOf(name, start + name.length)) {
-        const end = start + name.length;
-        const inCode = (text.slice(0, start).match(/`/g) ?? []).length % 2 === 1;
-        if (inCode || matches.some((m) => start < m.end && end > m.start)) continue;
-        matches.push({ start, end, text: name, ids: [id], kind: 'term' });
-      }
-    }
-    matches.sort((a, b) => a.start - b.start);
-    const terms = {};
-    for (const { ids } of matches) {
-      const node = nodes[ids[0]];
-      terms[node.id] = { id: node.id, title: node.title, aliases: node.aliases, summary: node.summary };
-    }
-    return { matches, terms };
-  };
   window.lacunaRequests = 0;
   window.desktop.invoke = async (method, ...args) => {
     if (method === 'readHistory') return messages;
@@ -171,12 +94,8 @@ const install = ({ messages, nodes, graph }) => {
       if (window.lacunaSelected) value.state.selectedSessionId = window.lacunaSelected;
       return value;
     }
-    if (method === 'lacunaAnnotate') {
-      window.lacunaRequests++;
-      return args[0].map(annotate);
-    }
-    if (method === 'lacunaNode') return nodes[args[0]] ?? null;
-    if (method === 'lacunaGraph') return { graph };
+    if (method === 'lacunaAnnotate') window.lacunaRequests++;
+    if (method.startsWith('lacuna')) return window.knowledge(method, ...args);
     // 点会话时侧边栏会检查能否拖动；空字符串表示可以。
     if (method === 'sessionMoveStatus') return { reason: '' };
     if (method === 'send') window.lacunaSent = [...(window.lacunaSent ?? []), args[1]];
@@ -187,7 +106,8 @@ const install = ({ messages, nodes, graph }) => {
       if (streaming) value.runtime.status = 'running';
       value.state.settings.uiStyle = query.get('style');
       value.state.settings.theme = query.get('theme');
-      value.state.settings.lacunaTerms = query.get('terms') !== 'off';
+      value.state.settings.lacunaEnabled = query.get('terms') !== 'off';
+      value.state.settings.lacunaTerms = !query.has('no-mark');
       return value;
     }
     return original(method, ...args);
@@ -197,6 +117,8 @@ const install = ({ messages, nodes, graph }) => {
 /** 选中 element 里的一段文字，并像松开鼠标一样触发 pointerup。 */
 async function select(locator, text) {
   await locator.evaluate((element, text) => {
+    // 脚本直接设选区时也要像鼠标选字那样离开输入框。
+    document.activeElement.blur();
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const node = walker.currentNode;
@@ -216,10 +138,31 @@ async function select(locator, text) {
 }
 
 try {
-  ({ app, page } = await launchApp({ args: [entry], errors }));
-  await page.addInitScript({
-    content: `(${workbenchFixture.toString()})({}); (${install.toString()})(${JSON.stringify({ messages, nodes, graph })});`,
+  const history = await runLacunaAgent(dir);
+  await addTool.execute('', {
+    id: 'latent',
+    title: '隐变量',
+    aliases: ['latent variable'],
+    note: '没有直接观测到、由模型自己学出来的变量。',
+    'needed-by': ['vae'],
   });
+  await addTool.execute('', {
+    id: 'zero',
+    title: '零样本',
+    aliases: ['zero-shot'],
+    note: '不针对目标专门训练，只凭一段参考样例就完成任务。',
+    depends_on: ['latent'],
+    'needed-by': ['topic'],
+  });
+  ({ app, page } = await launchApp({ dataDir: process.env.PI_DESKTOP_DATA_DIR, args: [entry], errors }));
+  await page.exposeFunction('knowledge', (method, ...args) => handlers[method](...args));
+  await page.addInitScript({
+    content: `(${workbenchFixture.toString()})({}); (${install.toString()})(${JSON.stringify({ messages, history })});`,
+  });
+  await page.goto(server.url + '?style=classic&theme=light&agent');
+  await expect(page.locator('.message.assistant .lacuna-term')).toHaveText(['VAE']);
+  await page.getByRole('button', { name: '知识图', exact: true }).click();
+  await expect(page.locator('.lacuna-graph-node', { hasText: '变分自编码器' })).toBeVisible();
   for (const [style, theme] of [
     ['classic', 'light'],
     ['classic', 'dark'],
@@ -269,6 +212,7 @@ try {
     );
 
     // 在对话里选中文字，选区菜单里也有“这是什么意思”。
+    await expect(composer).toBeFocused();
     await select(reply, '音色信息');
     await page.locator('.selection-menu').getByRole('button', { name: '这是什么意思' }).click();
     await expect(composer).toHaveValue(/「音色信息」是什么意思？$/);
@@ -399,6 +343,7 @@ try {
     'PASS lacuna terms: underline, hover, nested cards, ask from card and conversation, knowledge graph, session switch, drawer, streaming, setting off',
   );
 } finally {
+  lacuna.dispose();
   await closeApp(app);
   await server.close();
 }
