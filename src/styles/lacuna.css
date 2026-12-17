@@ -345,3 +345,146 @@
 .lacuna-graph-edge.dim {
   opacity: 0.25;
 }
+
+.lacuna-route,
+.route-empty {
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.route-empty {
+  margin: 24px 8px;
+  color: var(--muted);
+}
+.route-picker,
+.route-start,
+.route-heading,
+.route-actions,
+.lacuna-route-card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.route-picker select {
+  min-width: 0;
+  flex: 1;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  padding: 6px;
+}
+.route-start,
+.route-heading button,
+.route-actions button,
+.lacuna-route-card button,
+.route-topic,
+.route-summary {
+  background: transparent;
+  border: 0;
+  min-height: 24px;
+  font-size: 12px;
+  padding: 2px 5px;
+  color: var(--accent);
+}
+.route-topic {
+  margin: 14px 0 0;
+  font-size: 14px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink);
+}
+.route-count,
+.route-note,
+.route-summary small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.route-count {
+  margin: 2px 5px 10px;
+}
+.route-tree,
+.route-tree ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.route-tree ol {
+  margin-left: 14px;
+  padding-left: 4px;
+  border-left: 1px solid var(--line);
+}
+.route-line {
+  padding: 7px 6px;
+  border-radius: var(--radius-control);
+}
+.route-line[aria-current] {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.route-line[aria-current] strong,
+.route-line[aria-current] .route-state {
+  color: var(--accent);
+}
+.route-heading strong,
+.lacuna-route-card span {
+  flex: 1;
+  min-width: 0;
+}
+.route-heading button,
+.route-state {
+  color: var(--muted);
+}
+.route-state {
+  width: 14px;
+  text-align: center;
+}
+.route-actions {
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 4px 0 6px 16px;
+}
+.route-actions button:hover,
+.route-heading button:hover,
+.route-start:hover,
+.route-topic:hover,
+.lacuna-route-card button:hover {
+  background: var(--hover);
+}
+.route-note,
+.route-line .lacuna-refs,
+.route-summary {
+  margin: 2px 0 0 20px;
+}
+.route-summary {
+  display: block;
+  text-align: left;
+  color: var(--ink);
+  padding: 4px 0;
+}
+.route-summary span {
+  white-space: pre-wrap;
+}
+.route-summary[aria-expanded='false'] span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.route-summary small {
+  display: block;
+  color: var(--accent);
+}
+.route-line .lacuna-refs:empty {
+  display: none;
+}
+.lacuna-route-card {
+  padding: 4px 10px;
+  font-size: 13px;
+  color: var(--muted);
+  border-left: 2px solid var(--accent);
+}
+.lacuna-route-card span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

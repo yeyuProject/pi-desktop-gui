@@ -10,7 +10,8 @@
 ~/.lacuna/
 ├── nodes/          # 每个节点一个 Markdown 文件，文件名是 <id>.md
 ├── config.yaml     # 可选的配置，见“配置”一节
-├── trash/          # lacuna remove 删掉的节点，不算节点，也不进 git
+├── routes/         # 选题路线，每个选题最多一份 YAML
+├── trash/          # lacuna_remove 删掉的节点，不算节点，也不进 git
 ├── .gitignore      # 忽略 index.db，由 lacuna 自动生成
 └── index.db        # SQLite 派生索引，可以随时删掉重建（尚未实现）
 ```
@@ -49,7 +50,7 @@ depends_on:
 出处：在 sovits-decoder 的解释里问到。
 ```
 
-**正文的约定**（ADR-0006）：`# 标题` 下面的第一段是简短解释，用于悬停预览和 `lacuna show` 的摘要；
+**正文的约定**（ADR-0006）：`# 标题` 下面的第一段是简短解释，用于悬停预览和 `lacuna_show` 的摘要；
 后面可以写详细解释、例子和出处。
 
 ### frontmatter 字段
@@ -60,7 +61,7 @@ depends_on:
 | `title` | 是 | 节点标题，可以包含任何字符。 |
 | `aliases` | 否 | 其他叫法，比如英文全称、缩写，是一个字符串列表（[ADR-0005](adr/0005-term-citation.md)）。字段名和 Obsidian 的 aliases 属性相同。 |
 | `type` | 是 | `concept`（知识点）、`topic`（选题，一个研究问题或想改进的目标）或 `adr`（决策记录）。 |
-| `status` | 否 | `unknown`（不会）、`learning`（在学）或 `known`（已懂）。学习流程不设置也不读取它（ADR-0006），`lacuna add` 不指定就不写。 |
+| `status` | 否 | `unknown`（不会）、`learning`（在学）或 `known`（已懂）。学习流程不设置也不读取它（ADR-0006），`lacuna_add` 不指定就不写。 |
 | `created` | 是 | 创建日期，格式 `YYYY-MM-DD`，用本地时间。 |
 | `depends_on` | 是 | 这个节点依赖的节点 id 列表，可以为空 `[]`。 |
 
@@ -78,7 +79,7 @@ id 会成为文件名，也是 `[[...]]` 引用里写的内容，所以要求规
 - UTF-8 编码后不超过 200 字节；
 - 同一个知识库里不能重复。
 
-不指定 id 时，`lacuna add` 按下面的步骤由标题生成：
+不指定 id 时，`lacuna_add` 按下面的步骤由标题生成：
 
 1. 用 Unicode NFKC 规范化，把全角字母和数字转成半角；
 2. 转成小写；
@@ -95,7 +96,7 @@ id 会成为文件名，也是 `[[...]]` 引用里写的内容，所以要求规
 
 1. **frontmatter 里的带类型关系**。目前只有 `depends_on`：A 的 `depends_on` 里有 B，表示要弄懂 A 得先弄懂 B。
    节点不能依赖自己。学习时，在 A 的解释里问到了 B，就记一条 A 依赖 B（ADR-0006）：
-   B 还不存在时用 `lacuna add B --needed-by A`，已经存在时用 `lacuna link A B`。
+   B 还不存在时用 `lacuna_add({title:"B","needed-by":["A"]})`，已经存在时用 `lacuna_link({id:"A",depends_on:["B"]})`。
 2. **正文里的引用**。像论文一样引用别的节点，写法和 Obsidian 的双链一样（[ADR-0005](adr/0005-term-citation.md)）：
    - `[[id]]`：直接写节点 id；
    - `[[id|原文]]`：`|` 前面是节点 id，后面是正文里显示的文字，比如 `[[layernorm|LayerNorm]]`。
@@ -104,23 +105,23 @@ id 会成为文件名，也是 `[[...]]` 引用里写的内容，所以要求规
    - `[[` 和 `|`（或 `]]`）之间只能写节点 id，不能写标题或别名，前后也不能有空格。
    - 不支持 `[[id#标题]]` 写法。
    - 围栏代码块和行内代码里的 `[[...]]` 不算引用，比如 shell 的 `[[ -f x ]]`。
-   - 节点以外的 Markdown 文件（笔记、讲解）也可以这样引用节点，用 `lacuna check <文件>` 检查。
+   - 节点以外的 Markdown 文件（笔记、讲解）也可以这样引用节点，用 内置 `checkFiles` 检查。
 
 依赖或引用的节点可以暂时不存在，表示“知道自己还缺这个知识点，但还没记下来”。
-`lacuna add` 和 `lacuna check` 遇到这种情况会给出提醒，但不会报错。
+`lacuna_add` 和内置 `checkStore` 遇到这种情况会给出提醒，但不会报错。
 
 ## 叫法
 
-节点的 id、title 和 aliases 都算它的“叫法”。`lacuna find <术语>...` 按叫法查节点，一次可以查多个。
+节点的 id、title 和 aliases 都算它的“叫法”。`lacuna_find({term:"<术语>"})` 按叫法查节点。
 
 比较两个叫法时，先做 Unicode NFKC 规范化、转小写、把连续空白合成一个空格。
 不去掉标点，所以 `C`、`C++`、`C#` 是三个不同的叫法。
 
-一个叫法可以对应多个节点（不同领域的术语可能重名），这时 `find` 会全部列出来，`check` 会给出提醒。
+一个叫法可以对应多个节点（不同领域的术语可能重名），这时 `lacuna_find` 会全部列出来，`checkStore` 会给出提醒。
 
 ### 认词
 
-`lacuna annotate <文件>` 和库里的 `annotateMarkdown` 在一段文字里认出问过的词（ADR-0007）：
+内置的 `annotateMarkdown` 在一段文字里认出问过的词（ADR-0007）：
 
 - 只用 title 和 aliases，不用 id；比较方式和上面一样；
 - 不认 `topic` 类型的节点，选题不是术语（ADR-0008）；
@@ -131,20 +132,19 @@ id 会成为文件名，也是 `[[...]]` 引用里写的内容，所以要求规
 
 ## 写入规则
 
-- `lacuna add` 不会覆盖已有节点。id 冲突时报错，换一个标题或者用 `--id` 指定别的 id。
-- `lacuna link` 和 `lacuna add --needed-by` 修改已有节点的 `depends_on` 时，保留其他字段、注释和正文。
-- `lacuna remove` 把节点文件移到 `trash/`，并从其他节点的 `depends_on` 里去掉它；
+- `lacuna_add` 不会覆盖已有节点。id 冲突时报错，换一个标题或者用 `id` 指定别的 id。
+- `lacuna_link` 和 `lacuna_add` 的 `needed-by` 修改已有节点的 `depends_on` 时，保留其他字段、注释和正文。
+- `lacuna_remove` 把节点文件移到 `trash/`，并从其他节点的 `depends_on` 里去掉它；
   正文里的 `[[...]]` 引用不自动修改，只给出提醒。
-- 界面（比如 Pi Desktop）只读取知识库，不写节点文件；写入只经过 agent 和 `lacuna` 命令行（ADR-0007）。
-- 人和 agent 都可以直接编辑节点文件，但要保持 frontmatter 符合本文的格式，
-  并且文件名和 `id` 保持一致。改完运行 `lacuna check` 确认。
+- 界面只读节点，通过主进程可以标记和删除路线分支（ADR-0012）。
+- 用户可以直接编辑节点文件，请保持文件名和 `id` 一致。学习技能用内置工具写入，先检查依赖、重名和正文引用。
 
 ## 校验
 
-`lacuna check` 检查知识库里的所有节点文件，只读，不改任何文件。
+内置 `checkStore` 检查知识库里的所有节点文件，只读，不改任何文件。
 它会跳过 `nodes/` 里的隐藏文件、目录和不是 `.md` 的文件。
 
-`lacuna check <文件>...` 只检查这些文件里的 `[[...]]` 引用，对照当前知识库的节点，不要求这些文件有 frontmatter。
+内置 `checkFiles` 只检查这些文件里的 `[[...]]` 引用，对照当前知识库的节点，不要求这些文件有 frontmatter。
 
 报告的问题分两种：
 
@@ -167,7 +167,7 @@ frontmatter 里有表格以外的字段（比如 `tags`）不算问题，lacuna 
 ## 配置
 
 配置放在知识库里的 `config.yaml`，也就是 `~/.lacuna/config.yaml`（`LACUNA_HOME` 改了位置时跟着变），
-它覆盖默认值。`lacuna config` 显示生效的配置。
+它覆盖默认值。`lacuna_config` 显示生效的配置。
 
 ```yaml
 dive:
@@ -175,3 +175,32 @@ dive:
 ```
 
 不认识的配置项会给出提醒并忽略；值不合法时报错。
+
+## 路线文件
+
+`routes/<选题 id>.yaml` 和 `nodes/` 共用 `LACUNA_HOME`。分支不参与认词、关系图和大纲。
+
+```yaml
+version: 1
+topic: faster-page
+lastId: 2
+current: b2
+branches:
+  - id: b1
+    title: 首屏加载
+    note: 从打开页面到看到内容
+    state: explained
+    summary: 先减少首屏请求。
+    terms: [cdn]
+    children: []
+  - id: b2
+    title: 资源体积
+    note: 需要传输多少数据
+    state: open
+    children: []
+```
+
+- `lastId` 记已分配的最大编号，删除分支不减。未记录时从已有编号取最大值。`current` 在还没选或所在子树已删除时省略。
+- `state` 可为 `open`（没走）、`known`（用户说已了解）、`explained`（讲过）。一次新增 2–6 个分支，最多 6 层、120 个分支。标题 80 字，说明 200 字，小结 2000 字。
+- `terms` 和 `summary` 可省略。删除子树时词移到父分支，顶层词仍由选题节点的 `depends_on` 保留。选题总结只追加在节点正文的“往上推”段落。
+- 删除选题或明确执行 `start` 并指定 `reset: true` 时，旧路线移入 `trash/routes/`。文件损坏时先按报错路径检查原文，没有明确重置就不覆盖。

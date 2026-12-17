@@ -112,7 +112,8 @@ function readNode(file: string, report: Report): NodeInfo {
   try {
     text = readFileSync(file, 'utf8');
   } catch (error) {
-    report('error', `读不了这个文件：${(error as Error).message}`);
+    console.error('[lacuna]', file, error);
+    report('error', '读不了这个文件，请检查文件是否存在和读取权限。');
     return node;
   }
   const split = splitFrontmatter(text);
@@ -131,7 +132,8 @@ function readNode(file: string, report: Report): NodeInfo {
   if (yamlError) {
     // +2：frontmatter 从文件第 2 行开始，行号又从 1 开始数。
     const line = (split.frontmatter.slice(0, yamlError.pos[0]).match(/\n/g)?.length ?? 0) + 2;
-    report('error', `frontmatter 第 ${line} 行不是合法的 YAML：${yamlError.message}`);
+    console.error('[lacuna]', file, yamlError);
+    report('error', `frontmatter 第 ${line} 行不是合法的 YAML，请检查这一行的缩进和引号。`);
     return node;
   }
   const data: unknown = doc.toJS();

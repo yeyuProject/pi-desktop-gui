@@ -10,6 +10,7 @@ import { lazy, Suspense, memo, useEffect, useMemo, useRef, useState } from 'reac
 import { UpdateBadge } from './components/Updates';
 import { ResizeHandle } from './components/ResizeHandle';
 import { LacunaHover, LacunaPanel } from './components/conversation/LacunaTerms';
+import { routeCard } from '../shared/lacuna/route';
 import { setLacunaEnabled } from './lib/lacuna-store';
 import {
   AboutUpdates,
@@ -392,7 +393,17 @@ export default function App() {
               </Suspense>
             </>
           )}
-          <LacunaPanel />
+          <LacunaPanel
+            session={model.selected?.id}
+            currentTopic={
+              routeCard(
+                model.messages.findLast(
+                  (m) => m.role === 'toolResult' && m.toolName === 'lacuna_route' && !m.isError,
+                )?.details,
+              )?.topic
+            }
+            newChat={(prompt) => void model.createSession(model.selected?.projectId, prompt)}
+          />
           {(model.inspector || inspectorOpened) && (
             <Suspense fallback={null}>
               {model.inspector && !compact && (

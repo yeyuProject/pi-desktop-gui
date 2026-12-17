@@ -689,16 +689,18 @@ export function useWorkbench() {
   }
   /**
    * 1. Pi 更新期间不能新建会话；平时先保存当前草稿，避免丢失输入。
-   * 2. 创建成功后确认主进程选中的会话；只有本次切换仍有效时才聚焦输入框。
+   * 2. 新会话有学习问题时先存成草稿，再确认主进程选中的会话，切换仍有效才聚焦输入框。
    * 3. 保存或创建失败时显示错误并结束本次切换；旧请求不能影响新的切换。
    */
-  async function createSession(projectId?: string) {
+  async function createSession(projectId?: string, initialDraft?: string) {
     // 1. 草稿尚未保存时不能离开当前会话。
     if (piUpdate?.status === 'updating') return;
     const request = beginSelection();
     try {
       await flushDraft();
-      await api.invoke('newSession', projectId);
+      const created = await api.invoke('newSession', projectId);
+      // 2. 学习问题只写入刚创建的会话，保留原会话未发出的内容。
+      if (initialDraft) await api.invoke('saveDraft', created.id, initialDraft, []);
       // 2. 创建返回值不决定当前会话，以主进程确认的选择为准。
       const confirmed = await settleSelection(request);
       if (confirmed && request === selectionRequest.current) focusComposer();

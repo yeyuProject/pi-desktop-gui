@@ -20,6 +20,7 @@ export async function runLacunaAgent(dir) {
   try {
     await service.connect(id);
     const resources = await service.admin(id, 'resources');
+    assert.ok(resources.activeTools.includes('lacuna_route'));
     assert.ok(resources.activeTools.includes('lacuna_add'), JSON.stringify(service.runtime.diagnostic));
     for (const name of ['skill:learn', 'skill:explain'])
       assert.equal(service.runtime.commands.filter((c) => c.name === name).length, 1);
@@ -28,6 +29,18 @@ export async function runLacunaAgent(dir) {
       tool: 'lacuna_add',
       args: { id: 'topic', title: '如何优化 GPT-SoVITS 的效果？', type: 'topic', note: '选题。' },
     });
+    const route = (action, args = {}) =>
+      provider.respond({ tool: 'lacuna_route', args: { action, topic: 'topic', ...args } });
+    route('show');
+    route('start');
+    route('split', {
+      branches: [
+        { title: '解码器', note: '把表示还原为声音' },
+        { title: '训练数据', note: '如何准备样本' },
+        { title: '部署', note: '模型上线' },
+      ],
+    });
+    route('focus', { branch: 'b1' });
     provider.respond({
       tool: 'lacuna_add',
       args: {
@@ -38,12 +51,13 @@ export async function runLacunaAgent(dir) {
         'needed-by': ['topic'],
       },
     });
+    route('summarize', { branch: 'b1', text: '解码器决定了重建效果。' });
     provider.respond('这里会用到 VAE。');
     await service.send(id, 'VAE 是什么意思？', [], 'steer');
     await expect.poll(() => service.hasPendingWork, { timeout: 30000 }).toBe(false);
     const messages = structuredClone(service.runtime.messages);
     const results = messages.filter((m) => m.role === 'toolResult');
-    assert.equal(results.length, 2, JSON.stringify(messages));
+    assert.equal(results.length, 7, JSON.stringify(messages));
     for (const result of results) assert.ok(!result.isError, JSON.stringify(result));
     // 3. 同项目切换也必须让新的工具开关生效。
     fixture.store.state.settings.lacunaEnabled = false;

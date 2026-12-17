@@ -16,6 +16,8 @@ import { messageText, type Message, type ToolActivity, type MessageAction } from
 import { time } from '../../lib/format';
 import { IconButton } from '../IconButton';
 import { RichText, MessageImages, UserMessage } from './Markdown';
+import { routeCard } from '../../../shared/lacuna/route';
+import { openLacunaRoute, useLacunaEnabled } from '../../lib/lacuna-store';
 import { ToolCard } from './ToolCard';
 import { AskCard } from './AskCard';
 import { DESKTOP_ASK_TOOL, readAskDetails } from '../../../shared/ask';
@@ -29,6 +31,16 @@ import { CopyButton } from '../CopyButton';
 import { ErrorFeedback } from '../ErrorFeedback';
 import { notice } from '../../lib/notice-store';
 import { readableError } from '../../lib/format';
+
+function RouteCard({ topic, label }: { topic: string; label: string }) {
+  const enabled = useLacunaEnabled();
+  return (
+    <div className="lacuna-route-card">
+      <span>{label}</span>
+      {enabled && <button onClick={() => openLacunaRoute(topic)}>查看路线</button>}
+    </div>
+  );
+}
 
 function UserMessageMenu({ text, copy }: { text: string; copy: (text: string) => Promise<boolean> }) {
   const [open, setOpen] = useState(false);
@@ -123,6 +135,8 @@ export const ChatMessage = memo(
     if (m.role === 'toolResult') {
       const observed = ctx.toolFor(m);
       const tool = match ? { ...observed, output: messageText(m) } : observed;
+      const route = tool.name === 'lacuna_route' && !m.isError ? routeCard(m.details) : undefined;
+      if (route) return route.action === 'show' ? null : <RouteCard {...route} />;
       const team =
         tool.name === 'desktop_team_dispatch'
           ? teamSnapshot(tool.id, m.details, ctx.team, ctx.teamSessions ?? [])
@@ -281,6 +295,7 @@ export const ChatMessage = memo(
                 (b) =>
                   b.type === 'toolCall' &&
                   b.name !== DESKTOP_ASK_TOOL &&
+                  b.name !== 'lacuna_route' &&
                   typeof b.partialJson === 'string' &&
                   !ctx.liveToolIds.has(String(b.id)),
               )

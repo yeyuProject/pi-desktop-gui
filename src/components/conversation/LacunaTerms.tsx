@@ -12,6 +12,7 @@ import { LACUNA_TERM_CLASS } from '../../lib/lacuna-remark';
 import {
   backToLacunaNode,
   closeLacunaPanel,
+  followLacunaTopic,
   lacunaTerm,
   openLacunaNode,
   setLacunaMapView,
@@ -20,6 +21,7 @@ import {
 } from '../../lib/lacuna-store';
 import { topLayer, useLayer } from '../../hooks/useLayer';
 import { LacunaMap } from './LacunaMap';
+import { LacunaRoute } from './LacunaRoute';
 import { RichText } from './Markdown';
 
 const api = window.desktop;
@@ -119,8 +121,18 @@ export function LacunaHover() {
   );
 }
 
-export function LacunaPanel() {
+export function LacunaPanel({
+  session,
+  currentTopic,
+  newChat,
+}: {
+  session?: string;
+  currentTopic?: string;
+  newChat: (prompt: string) => void;
+}) {
   const panel = useLacunaPanel();
+  // 换会话或开始另一个选题后，不沿用上个选题手动选中的路线。
+  useLayoutEffect(followLacunaTopic, [session, currentTopic]);
   const revision = useLacunaRevision();
   const aside = useRef<HTMLElement>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -198,6 +210,7 @@ export function LacunaPanel() {
             <div className="lacuna-tabs" role="tablist" aria-label="知识图的显示方式">
               {(
                 [
+                  ['route', '路线'],
                   ['graph', '关系图'],
                   ['outline', '大纲'],
                 ] as const
@@ -217,7 +230,20 @@ export function LacunaPanel() {
             </button>
           </header>
           <div className="lacuna-card lacuna-map-body">
-            <LacunaMap view={panel.view} />
+            {panel.view === 'route' ? (
+              <LacunaRoute
+                key={session}
+                current={currentTopic}
+                selected={panel.topic}
+                prompt={(message, topic) => {
+                  if (overlay) closeLacunaPanel();
+                  if (topic && topic !== currentTopic) return newChat(message);
+                  askLacuna(message);
+                }}
+              />
+            ) : (
+              <LacunaMap view={panel.view} />
+            )}
           </div>
         </aside>
       </>

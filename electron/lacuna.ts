@@ -114,7 +114,7 @@ export class LacunaService {
    */
   watch() {
     // 1. 多个窗口和会话共用同一份数据，每个目录只监听一次。
-    const dirs = ['nodes'];
+    const dirs = ['nodes', 'routes'];
     for (const dir of dirs) {
       const target = path.join(this.root, dir);
       if (this.#watchers.has(dir) || !existsSync(target)) continue;

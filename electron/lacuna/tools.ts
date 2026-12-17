@@ -1,6 +1,7 @@
+import { existsSync, writeFileSync } from 'node:fs';
+import { routeParams, routePath, routeText, runRoute, termAttachment } from './route';
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent';
 import { Type, type Static, type TSchema } from 'typebox';
-import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { nodeView } from '../../shared/lacuna/view';
 import { checkNameClashes, checkReferences, graphOf } from './check';
@@ -48,12 +49,16 @@ function existing(nodes: NodeInfo[], id: string) {
  */
 function addNode(root: string, p: Static<typeof addParams>) {
   // 1. 同一叫法的全角、半角和大小写只保留第一种。
-  const { nodes } = readStore(root);
+  const { nodes, problems } = readStore(root);
   const title = p.title.trim();
   const id = assertValidId(p.id ?? slugify(title));
   if (nodes.some((n) => n.id === id))
     throw new LacunaError('节点「' + id + '」已经存在，请用 lacuna_link 关联，或换一个 id。');
   const parents = (p['needed-by'] ?? []).map((key) => existing(nodes, assertValidId(key)));
+  const problem = problems.find(
+    (issue) => issue.severity === 'error' && parents.some((parent) => parent.file === issue.file),
+  );
+  if (problem) throw new LacunaError('请先修好上一层节点 ' + problem.file + '。' + problem.message);
   const deps = (p.depends_on ?? []).map(assertValidId);
   if (deps.includes(id)) throw new LacunaError('节点不能依赖自己。');
   const names = new Set([normalizeTerm(title)]);
@@ -96,10 +101,19 @@ function addNode(root: string, p: Static<typeof addParams>) {
     warnings.push(message);
   });
   checkNameClashes(node, graph, (_, message) => warnings.push(message));
-  // 3. 上一层记录依赖，正文只保留解释。
+  // 3. 新选题有自己的路线，只有难词要同时记到当前分支。
+  const attachments = parents.map((parent) =>
+    termAttachment(root, parent, meta.type === 'concept' ? [id] : []),
+  );
   writeFileSync(file, renderNode(meta, body), { flag: 'wx' });
   for (const parent of parents) addDependencies(parent.file, [id]);
-  return { id, title, neededBy: parents.map((parent) => parent.id), warnings };
+  return {
+    id,
+    title,
+    neededBy: parents.map((parent) => parent.id),
+    attachedTo: attachments.flatMap((attach) => (attach ? [attach()] : [])),
+    warnings,
+  };
 }
 
 /**
@@ -119,11 +133,17 @@ function removeNodes(root: string, keys: string[]) {
       if (keys.includes(parseReference(ref.target).id))
         warnings.push(node.id + ' 第 ' + ref.line + ' 行仍引用 [[' + ref.target + ']]');
   }
-  for (const node of removed) trashFile(root, node.file);
+  for (const node of removed) {
+    if (node.type === 'topic') {
+      const file = routePath(root, node.id);
+      if (existsSync(file)) trashFile(root, file, 'routes');
+    }
+    trashFile(root, node.file);
+  }
   return { removed: keys, warnings };
 }
 
-export function lacunaTool<S extends TSchema, D>(
+function lacunaTool<S extends TSchema, D>(
   name: string,
   description: string,
   parameters: S,
@@ -194,8 +214,17 @@ export const linkTool = lacunaTool(
       const parent = existing(nodes, assertValidId(p.id));
       const deps = p.depends_on.map(assertValidId);
       if (deps.includes(parent.id)) throw new LacunaError('节点不能依赖自己。');
+      const attach = termAttachment(
+        root,
+        parent,
+        nodes.filter((n) => n.type === 'concept' && deps.includes(n.id)).map((n) => n.id),
+      );
       const added = addDependencies(parent.file, deps);
-      return { added, missing: deps.filter((dep) => !nodes.some((n) => n.id === dep)) };
+      return {
+        added,
+        attachedTo: attach?.(),
+        missing: deps.filter((dep) => !nodes.some((n) => n.id === dep)),
+      };
     }),
 );
 export const removeTool = lacunaTool(
@@ -211,11 +240,19 @@ export const configTool = lacunaTool(
   () => loadConfig(),
 );
 
+export const routeTool = lacunaTool(
+  'lacuna_route',
+  '学习路线。show 查看，start 创建（reset 为 true 时移走旧路线），split 在 parent 下追加 2–6 个 {title,note}，focus 选 branch，mark 用 branches 编号列表和 state，summarize 用 text 写 branch 或选题总结，remove 删除 branch 子树。',
+  routeParams,
+  runRoute,
+  routeText,
+);
+
 export function registerLacuna(pi: ExtensionAPI, skills: string | undefined) {
   const names = new Set<string>();
   if (!skills) return names;
   pi.on('resources_discover', () => ({ skillPaths: [skills] }));
-  for (const tool of [findTool, showTool, listTool, addTool, linkTool, removeTool, configTool]) {
+  for (const tool of [findTool, showTool, listTool, addTool, linkTool, removeTool, configTool, routeTool]) {
     names.add(tool.name);
     pi.registerTool<TSchema, unknown>(tool);
   }

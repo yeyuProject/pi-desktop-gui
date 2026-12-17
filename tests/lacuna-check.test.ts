@@ -184,7 +184,7 @@ test('checkFiles 检查笔记文件里的引用，不要求 frontmatter', () => 
     [
       '笔记.md error 第 3 行',
       '笔记.md warning 第 3 行引用的节点「c」还不存在',
-      '不存在.md error 读不了这个文件',
+      '不存在.md error 读不了这个文件，请检查文件是否存在和读取权限。',
     ],
   );
   assert.match(report.problems[0]?.message ?? '', /可以改成 \[\[b\|Bee\]\]/);

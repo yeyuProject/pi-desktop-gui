@@ -24,6 +24,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { EventEmitter } from 'node:events';
 import { randomUUID } from 'node:crypto';
+import { storeRoot } from './lacuna/store';
 import { parse as loadYaml } from 'yaml';
 import { PiRpc } from './rpc';
 import { agentDirectory, preparePi } from './environment';
@@ -1232,6 +1233,8 @@ export class AgentService extends EventEmitter {
         PI_TELEMETRY: '0',
         PI_DESKTOP_APPROVAL: session.approvalMode ?? 'auto',
         PI_DESKTOP_CHECKPOINTS: '1',
+        // 先在主进程解析相对路径，避免 Pi 换项目后读到另一份知识库。
+        LACUNA_HOME: storeRoot(),
         PI_DESKTOP_LACUNA_SKILLS: this.store.state.settings.lacunaEnabled
           ? path.join(
               this.developmentRoot ?? (process.versions.electron ? process.resourcesPath : process.cwd()),

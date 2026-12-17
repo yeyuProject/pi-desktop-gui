@@ -41,7 +41,8 @@ export function checkFiles(root: string, files: string[]): CheckReport {
     try {
       text = readFileSync(file, 'utf8');
     } catch (error) {
-      report('error', `读不了这个文件：${(error as Error).message}`);
+      console.error('[lacuna]', file, error);
+      report('error', '读不了这个文件，请检查文件是否存在和读取权限。');
       continue;
     }
     checkReferences(extractReferences(text), graph, report);

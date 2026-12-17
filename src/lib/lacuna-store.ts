@@ -24,11 +24,10 @@ const terms = new Map<string, LacunaTerm>();
 const queued = new Set<string>();
 let flushing: ReturnType<typeof setTimeout> | undefined;
 
-/** 知识图面板的两种看法：graph 是词和词连成的关系图，outline 是按目标列出的大纲。 */
-export type LacunaMapView = 'graph' | 'outline';
+export type LacunaMapView = 'route' | 'graph' | 'outline';
 /** 右侧面板：stack 为空时显示知识图，否则显示解释卡片，stack 是顶部的路径。 */
-let panel: { stack: string[]; view: LacunaMapView } | undefined;
-/** 上一次看的是关系图还是大纲，关掉面板后再打开时沿用。 */
+let panel: { stack: string[]; view: LacunaMapView; topic?: string } | undefined;
+/** 上次选择的看法，关掉面板后再打开时沿用。 */
 let lastView: LacunaMapView = 'graph';
 
 const emit = () => {
@@ -123,7 +122,7 @@ export function openLacunaNode(id: string, nested = false) {
     const at = panel.stack.indexOf(id);
     panel = { ...panel, stack: at === -1 ? [...panel.stack, id] : panel.stack.slice(0, at + 1) };
   } else {
-    panel = { stack: [id], view: panel?.view ?? lastView };
+    panel = { stack: [id], view: panel?.view ?? lastView, topic: panel?.topic };
   }
   emit();
 }
@@ -139,6 +138,19 @@ export function backToLacunaNode(index: number) {
 export function toggleLacunaMap() {
   if (!enabled) return;
   panel = panel && panel.stack.length === 0 ? undefined : { stack: [], view: panel?.view ?? lastView };
+  emit();
+}
+
+export function followLacunaTopic() {
+  if (!panel?.topic) return;
+  panel = { ...panel, topic: undefined };
+  emit();
+}
+
+export function openLacunaRoute(topic: string) {
+  if (!enabled) return;
+  lastView = 'route';
+  panel = { stack: [], view: 'route', topic };
   emit();
 }
 

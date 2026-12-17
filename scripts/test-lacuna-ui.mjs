@@ -15,6 +15,7 @@ import { startReadmeServer } from './readme-server.mjs';
 import { runLacunaAgent } from '../tests/support/lacuna-agent.mjs';
 import { LacunaService } from '../electron/lacuna.ts';
 import { createLacunaHandlers } from '../electron/ipc/lacuna-handlers.ts';
+import { readRoute, runRoute } from '../electron/lacuna/route.ts';
 import { addTool } from '../electron/lacuna/tools.ts';
 
 const output = path.resolve('test-results');
@@ -48,7 +49,7 @@ process.env.PI_OFFLINE = '1';
 process.env.LACUNA_HOME = path.join(dir, 'knowledge');
 process.env.PI_DESKTOP_DATA_DIR = path.join(dir, 'app-data');
 const lacuna = new LacunaService((event) => page.evaluate((event) => window.notifyLacuna?.(event), event));
-const { handlers } = createLacunaHandlers({ lacuna, text: (value) => value });
+const { handlers } = createLacunaHandlers({ lacuna, text: (value) => value, revealRoute: () => {} });
 
 const install = ({ messages, history }) => {
   const original = window.desktop.invoke;
@@ -83,7 +84,16 @@ const install = ({ messages, history }) => {
   }
   window.lacunaRequests = 0;
   window.desktop.invoke = async (method, ...args) => {
-    if (method === 'readHistory') return messages;
+    if (method === 'readHistory') return args[0] === 'new-route' ? [] : messages;
+    if (method === 'newSession') {
+      window.createdProject = args[0];
+      window.lacunaSelected = 'new-route';
+      return { id: 'new-route' };
+    }
+    if (method === 'saveDraft' && args[0] === 'new-route') {
+      window.routeDraft = args[1];
+      return;
+    }
     // 记下选中的会话，工作台确认选择时（navigationState）才会真的切过去。
     if (method === 'selectSession') {
       window.lacunaSelected = args[0];
@@ -92,6 +102,13 @@ const install = ({ messages, history }) => {
     if (method === 'navigationState') {
       const value = await original(method, ...args);
       if (window.lacunaSelected) value.state.selectedSessionId = window.lacunaSelected;
+      if (window.lacunaSelected === 'new-route')
+        value.state.sessions.push({
+          ...value.state.sessions[0],
+          id: 'new-route',
+          title: '新会话',
+          draft: window.routeDraft,
+        });
       return value;
     }
     if (method === 'lacunaAnnotate') window.lacunaRequests++;
@@ -163,6 +180,59 @@ try {
   await expect(page.locator('.message.assistant .lacuna-term')).toHaveText(['VAE']);
   await page.getByRole('button', { name: '知识图', exact: true }).click();
   await expect(page.locator('.lacuna-graph-node', { hasText: '变分自编码器' })).toBeVisible();
+  const file = path.join(process.env.LACUNA_HOME, 'routes/topic.yaml');
+  const snapshot = () => readRoute(file, 'topic');
+  assert.deepEqual(snapshot().branches[0].terms, ['vae', 'zero']);
+  const cards = page.locator('.lacuna-route-card');
+  await expect(cards).toHaveCount(4);
+  await expect(cards.nth(1)).toContainText('路线：拆出 3 个分支');
+  await cards.last().getByText('查看路线').click();
+  const route = page.locator('.lacuna-route');
+  const menu = (title) => route.getByRole('button', { name: title + '的分支菜单' });
+  await expect(route.locator('.route-state')).toHaveText(['▶', '○', '○']);
+  await expect(route).toContainText('解码器决定了重建效果。');
+  await page.screenshot({ path: path.join(output, 'lacuna-route.png') });
+  await route.getByText('变分自编码器', { exact: true }).click();
+  await expect(page.locator('.lacuna-panel h3')).toHaveText('变分自编码器');
+  await page.locator('.lacuna-panel nav button').first().click();
+  await menu('训练数据').click();
+  await route.getByText('标为已了解').click();
+  await expect(route.locator('.route-state')).toHaveText(['▶', '—', '○']);
+  assert.equal(snapshot().branches[1].state, 'known');
+  await runRoute({ topic: 'topic', action: 'mark', state: 'explained', branches: ['b3'] });
+  await expect(route.locator('.route-state')).toHaveText(['▶', '—', '✓']);
+  await menu('解码器').click();
+  await route.getByText('从这里接着学').click();
+  await expect(page.getByLabel('任务输入')).toHaveValue(/路线 topic\/b1/);
+  await expect(page.getByLabel('任务输入')).toBeFocused();
+  assert.equal(await page.evaluate(() => window.createdProject), undefined);
+  await menu('解码器').click();
+  await route.getByText('删除分支').click();
+  await expect(page.getByRole('dialog', { name: '删除分支' })).toContainText('词会移到上一层');
+  await page.getByText('取消', { exact: true }).last().click();
+  assert.equal(snapshot().branches.length, 3);
+  await menu('部署').click();
+  await route.getByText('删除分支').click();
+  await page.getByText('确认删除', { exact: true }).click();
+  await expect(route.locator('.route-state')).toHaveCount(2);
+  assert.equal(snapshot().branches.length, 2);
+  await expect(cards.nth(1)).toContainText('拆出 3 个分支');
+  const saved = await fs.readFile(file, 'utf8');
+  await fs.writeFile(file, '[');
+  await expect(route).toContainText(file);
+  await expect(route.getByText('在文件夹中显示')).toBeVisible();
+  assert.equal(await fs.readFile(file, 'utf8'), '[');
+  await fs.writeFile(file, saved);
+  await expect(menu('解码器')).toBeVisible();
+  await page.goto(server.url + '?style=classic&theme=light&no-mark');
+  await expect(page.locator('.message.assistant .lacuna-term')).toHaveCount(0);
+  await page.getByRole('button', { name: '知识图', exact: true }).click();
+  await page.getByRole('tab', { name: '路线' }).click();
+  await menu('解码器').click();
+  await route.getByText('从这里接着学').click();
+  await expect(page.getByLabel('任务输入')).toHaveValue(/路线 topic\/b1/);
+  await expect(page.getByLabel('任务输入')).toBeFocused();
+  assert.equal(await page.evaluate(() => window.createdProject), 'p1');
   for (const [style, theme] of [
     ['classic', 'light'],
     ['classic', 'dark'],

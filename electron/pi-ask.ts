@@ -67,6 +67,7 @@ export function registerDesktopAsk(
               header: { type: 'string', minLength: 1, maxLength: 24 },
               question: { type: 'string', minLength: 1, maxLength: 2000 },
               multiSelect: { type: 'boolean', default: false },
+              allowEmpty: { type: 'boolean', description: '多选题可以不选时设为 true。' },
               options: {
                 type: 'array',
                 minItems: 2,
@@ -76,7 +77,7 @@ export function registerDesktopAsk(
                   additionalProperties: false,
                   required: ['label'],
                   properties: {
-                    label: { type: 'string', minLength: 1, maxLength: 60 },
+                    label: { type: 'string', minLength: 1, maxLength: 80 },
                     description: { type: 'string', maxLength: 200 },
                     recommended: { type: 'boolean' },
                   },

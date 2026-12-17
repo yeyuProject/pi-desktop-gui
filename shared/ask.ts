@@ -10,6 +10,7 @@ export interface AskQuestion {
   header: string;
   question: string;
   multiSelect?: boolean;
+  allowEmpty?: boolean;
   options: AskOption[];
 }
 export interface AskRequest {
@@ -71,7 +72,9 @@ export function validateAskRequest(value: unknown): asserts value is AskRequest 
   for (const question of value.questions) {
     if (
       !object(question) ||
-      !only(question, ['id', 'header', 'question', 'multiSelect', 'options']) ||
+      !only(question, ['id', 'header', 'question', 'multiSelect', 'allowEmpty', 'options']) ||
+      (question.allowEmpty !== undefined &&
+        (typeof question.allowEmpty !== 'boolean' || (question.allowEmpty && !question.multiSelect))) ||
       !text(question.id, 64) ||
       !text(question.header, 24) ||
       !text(question.question, 2000) ||
@@ -90,12 +93,12 @@ export function validateAskRequest(value: unknown): asserts value is AskRequest 
       if (
         !object(option) ||
         !only(option, ['label', 'description', 'recommended']) ||
-        !text(option.label, 60) ||
+        !text(option.label, 80) ||
         (option.description !== undefined &&
           (typeof option.description !== 'string' || option.description.length > 200)) ||
         (option.recommended !== undefined && typeof option.recommended !== 'boolean')
       )
-        throw new Error('选项名称最多 60 字，说明最多 200 字。');
+        throw new Error('选项名称最多 80 字，说明最多 200 字。');
       const label = (option.label as string).trim();
       if (labels.has(label) || ['其他', '其他…', '其他...'].includes(label))
         throw new Error('选项名称不能重复；“其他”由回答面板自动提供。');
@@ -155,7 +158,7 @@ export function validateAskAnswer(request: AskRequest, value: unknown): asserts 
     )
       throw new Error('请使用题目中的选项；其他回答最多 2000 字。');
     const count = answer.selected.length + (answer.other === undefined ? 0 : 1);
-    if (count < 1 || (!question.multiSelect && count !== 1))
+    if ((!question.allowEmpty && count < 1) || (!question.multiSelect && count !== 1))
       throw new Error(
         question.multiSelect ? '请至少选择一项或填写其他回答。' : '单选问题只能选择一项或填写其他回答。',
       );

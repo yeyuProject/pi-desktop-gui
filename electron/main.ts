@@ -1605,7 +1605,11 @@ else {
           protectSessionOperation,
         }),
         ...createAgentHandlers({ ...handlerContext, inSessionWorkspace, terminalLock }),
-        ...createLacunaHandlers({ ...handlerContext, lacuna }).handlers,
+        ...createLacunaHandlers({
+          ...handlerContext,
+          lacuna,
+          revealRoute: (file) => shell.showItemInFolder(file),
+        }).handlers,
         ...createSettingsHandlers({
           ...handlerContext,
           get window() {

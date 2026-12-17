@@ -53,7 +53,8 @@ function readConfigFile(file: string): unknown {
   }
   const doc = parseDocument(text, { prettyErrors: false });
   const yamlError = doc.errors[0];
-  if (yamlError) throw new LacunaError(`配置文件 ${file} 不是合法的 YAML：${yamlError.message}`);
+  if (yamlError)
+    throw new LacunaError(`配置文件 ${file} 不是合法的 YAML，请检查缩进和引号。`, { cause: yamlError });
   return doc.toJS() ?? {};
 }
 

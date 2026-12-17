@@ -218,7 +218,11 @@ export async function savePromptTemplate(
     frontmatter.description = input.description;
     if (input.argumentHint) frontmatter['argument-hint'] = input.argumentHint;
     else delete frontmatter['argument-hint'];
-    raw = '---\n' + yaml.stringify(frontmatter, { lineWidth: 0, aliasDuplicateObjects: false }) + '---\n' + input.body;
+    raw =
+      '---\n' +
+      yaml.stringify(frontmatter, { lineWidth: 0, aliasDuplicateObjects: false }) +
+      '---\n' +
+      input.body;
   }
   await fs.mkdir(path.dirname(target), { recursive: true });
   await checkTarget(context, input.scope, input.name);

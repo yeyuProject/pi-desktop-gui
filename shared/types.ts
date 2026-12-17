@@ -698,6 +698,10 @@ export interface ApiMap {
   lacunaAnnotate: { args: [texts: string[]]; result: import('./lacuna').LacunaAnnotation[] };
   lacunaNode: { args: [id: string]; result: import('./lacuna').LacunaNode | null };
   lacunaGraph: { args: []; result: import('./lacuna').LacunaGraphResult };
+  lacunaRoutes: { args: []; result: import('./lacuna/route').RouteItem[] };
+  lacunaRoute: { args: [topic: string]; result: import('./lacuna/route').RouteResult };
+  lacunaRouteEdit: { args: [topic: string, edit: import('./lacuna/route').RouteEdit]; result: void };
+  lacunaRevealRoute: { args: [topic: string]; result: void };
 }
 export interface DesktopApi {
   platform: 'win32' | 'darwin' | 'linux' | string;
