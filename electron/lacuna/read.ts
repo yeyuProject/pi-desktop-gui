@@ -92,7 +92,7 @@ function listNodeFiles(dir: string): string[] {
   );
 }
 
-function readNode(file: string, report: Report): NodeInfo {
+export function readNode(file: string, report: Report): NodeInfo {
   const id = path.basename(file, '.md');
   const node: NodeInfo = {
     file,

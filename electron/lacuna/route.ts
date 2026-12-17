@@ -11,7 +11,7 @@ import {
   type Branch,
 } from '../../shared/lacuna/route';
 import { assertValidId, idProblem, YAML_OPTIONS } from './node';
-import { readStore, type NodeInfo } from './read';
+import { readNode, type NodeInfo } from './read';
 import { storeRoot, trashFile, withStoreWrite } from './store';
 import { LacunaError } from './errors';
 
@@ -43,7 +43,7 @@ export const routeParams = Type.Object(
 type Request = Static<typeof routeParams>;
 
 export function routePath(root: string, topic: string) {
-  return path.join(root, 'routes', assertValidId(topic) + '.yaml');
+  return path.join(root, 'routes', topic + '.yaml');
 }
 
 function checkText(text: unknown, max: number, name: string) {
@@ -131,16 +131,19 @@ function lookup(branches: Branch[], id?: string) {
 }
 
 /**
- * 1. 找到当前选题，只有明确重置才把旧文件移走。
+ * 1. 只读取当前选题文件，选题无效时停止，只有明确重置才把旧路线移走。
  * 2. 查看或创建路线，其他操作必须已有路线。
  * 3. 在最新的树上执行一次修改，选题总结只写节点正文。
  * 4. 保存后把本次路线快照返回给对话，不让历史卡片随文件变化。
  */
 function apply(root: string, p: Request): RouteDetails {
-  // 1. 只接受已保存的选题，分支绝不写入节点目录。
-  const file = routePath(root, p.topic);
-  const node = readStore(root).nodes.find((n) => n.id === p.topic);
-  if (node?.type !== 'topic') throw new LacunaError('请先选择已有的选题。');
+  // 1. 选题可能刚在其他会话中被删除，锁内只核对这一份文件，不扫描其他节点。
+  const topic = assertValidId(p.topic);
+  const file = routePath(root, topic);
+  const node = readNode(path.join(root, 'nodes', topic + '.md'), (severity, message) => {
+    if (severity === 'error') throw new LacunaError('请先选择已有的选题。' + message);
+  });
+  if (node.type !== 'topic') throw new LacunaError('请先选择已有的选题。');
   if (p.action === 'start' && p.reset && existsSync(file)) trashFile(root, file, 'routes');
   const route = readRoute(file, p.topic);
   const result = (label: string, snapshot = route) => ({
@@ -269,21 +272,26 @@ export function routeText({ route }: RouteDetails) {
 
 /**
  * 1. 只给有当前分支的选题挂词，上一层为词时直接跳过。
- * 2. 先读路线再修改依赖，避免路线损坏时仍然写入节点。
- * 3. 已经关联过的同一词只记一次。
+ * 2. 词和选题依赖已保存，路线损坏时返回文件位置，保留原件。
+ * 3. 有当前分支时补上新词，同一分支不重复记。
  */
-export function termAttachment(root: string, parent: NodeInfo, ids: string[]) {
+export function attachTerms(root: string, parent: NodeInfo, ids: string[], warnings: string[]) {
   // 1. 词的下级已经可以通过关系图找到。
   if (parent.type !== 'topic' || !ids.length) return;
   const file = routePath(root, parent.id);
-  // 2. 在写入节点前读取，以免损坏路线导致部分写入。
-  const route = readRoute(file, parent.id);
-  if (!route?.current) return;
-  const branch = lookup(flattenBranches(route.branches), route.current);
-  return () => {
+  // 2. 不能因路线损坏让模型误以为记词失败，转而重建词节点。
+  try {
+    const route = readRoute(file, parent.id);
+    if (!route?.current) return;
     // 3. 同一条依赖也可以在不同分支中被问到。
+    const branch = lookup(flattenBranches(route.branches), route.current);
     branch.terms = [...new Set([...(branch.terms ?? []), ...ids])];
     save(file, route);
     return parent.id + '/' + branch.id + ' ' + branch.title;
-  };
+  } catch (error) {
+    if (!(error instanceof LacunaError)) throw error;
+    warnings.push(
+      error.message + '词和选题关联已保存，但没有挂到分支。修好路线后可用 lacuna_link 重新关联。',
+    );
+  }
 }

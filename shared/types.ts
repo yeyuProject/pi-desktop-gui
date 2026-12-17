@@ -473,7 +473,7 @@ export type AppEvent =
   | { type: 'materialEnvironment'; materialEnvironment: MaterialEnvironment }
   | { type: 'runtimeRemoved'; sessionId: string }
   | { type: 'runtimePatch'; patch: RuntimePatch }
-  | { type: 'lacunaChanged'; root: string; revision: number };
+  | { type: 'lacunaChanged'; root: string; revision: number; scope: 'nodes' | 'routes' };
 /** Apply a patch; arrays before the change point keep their identity so the UI can skip them. */
 // A hint must not retain an entire chain of earlier streaming snapshots.
 export const messageArrayChanges = new WeakMap<Message[], { previous: WeakRef<Message[]>; from: number }>();

@@ -35,9 +35,9 @@ export const askStatusLabels: Record<AskAnswer['status'], string> = {
 export function askSelectionText(details: AskDetails, question: AskQuestion): string {
   if (!('answers' in details)) return askStatusLabels[details.status];
   const answer = Object.hasOwn(details.answers, question.id) ? details.answers[question.id] : undefined;
-  return answer
-    ? [...answer.selected, ...(answer.other === undefined ? [] : [answer.other])].join('、')
-    : '已跳过';
+  if (!answer) return '已跳过';
+  if (!answer.selected.length && answer.other === undefined) return '都没选';
+  return [...answer.selected, ...(answer.other === undefined ? [] : [answer.other])].join('、');
 }
 
 export function askHistoryText(details: AskDetails): string {
@@ -103,7 +103,8 @@ export function validateAskRequest(value: unknown): asserts value is AskRequest 
       if (labels.has(label) || ['其他', '其他…', '其他...'].includes(label))
         throw new Error('选项名称不能重复；“其他”由回答面板自动提供。');
       labels.add(label);
-      if (option.recommended && ++recommended > 1) throw new Error('每个问题最多只能推荐一个选项。');
+      if (!question.allowEmpty && option.recommended && ++recommended > 1)
+        throw new Error('每个问题最多只能推荐一个选项。');
     }
   }
 }
@@ -170,7 +171,9 @@ export function recommendedAnswers(request: AskRequest): Record<string, AskSelec
     request.questions.map((question) => [
       question.id,
       {
-        selected: [(question.options.find((option) => option.recommended) ?? question.options[0]).label],
+        selected: question.allowEmpty
+          ? []
+          : [(question.options.find((option) => option.recommended) ?? question.options[0]).label],
       },
     ]),
   );
@@ -179,9 +182,9 @@ export function recommendedAnswers(request: AskRequest): Record<string, AskSelec
 export function formatAskResult(answer: AskAnswer): string {
   const instruction =
     answer.status === 'skipped'
-      ? '用户跳过了这些问题，请按你推荐的方案继续，并在最终回复中说明你做的假设。'
+      ? '用户跳过了这些问题。可留空的多选题保持空选，其他题按推荐方案继续。请在最终回复中说明你做的假设。'
       : answer.status === 'timeout_recommended'
-        ? '用户未在 10 分钟内回答，已按推荐项继续。请在最终回复中说明你做的假设。'
+        ? '用户未在 10 分钟内回答。可留空的多选题保持空选，其他题已按推荐项继续。请在最终回复中说明你做的假设。'
         : answer.status === 'cancelled'
           ? '已取消。'
           : '已收到用户回答。未包含回答的问题按跳过处理，请说明所做的假设。';

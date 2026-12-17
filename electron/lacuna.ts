@@ -1,5 +1,6 @@
 import { watch, existsSync, type FSWatcher } from 'node:fs';
 import path from 'node:path';
+import type { AppEvent } from '../shared/types';
 import { readStore } from './lacuna/read';
 import { storeRoot } from './lacuna/store';
 import { annotateMarkdown, termIndexOf } from '../shared/lacuna/terms';
@@ -16,11 +17,7 @@ import type {
   LacunaTerm,
 } from '../shared/lacuna';
 
-export interface LacunaChangedEvent {
-  type: 'lacunaChanged';
-  root: string;
-  revision: number;
-}
+export type LacunaChangedEvent = Extract<AppEvent, { type: 'lacunaChanged' }>;
 
 function read(root: string) {
   const { nodes } = readStore(root);
@@ -39,15 +36,20 @@ export class LacunaService {
   #watchers = new Map<string, FSWatcher>();
   #poll?: NodeJS.Timeout;
   #timer?: NodeJS.Timeout;
+  #nodesChanged = false;
 
   constructor(private notify: (event: LacunaChangedEvent) => void) {}
 
   #load() {
     if (!this.#store) {
       this.#store = read(this.root);
-      this.watch();
+      this.#watch();
     }
     return this.#store;
+  }
+
+  get nodes() {
+    return this.#load().nodes;
   }
 
   status(): LacunaStatus {
@@ -99,42 +101,54 @@ export class LacunaService {
     }
   }
 
-  #changed = () => {
+  /**
+   * 1. 合并同一次写入的多条通知，只要节点也变过就按节点刷新。
+   * 2. 只改路线时沿用原有词表和关系图，通知面板重读路线。
+   */
+  #changed(scope: LacunaChangedEvent['scope']) {
+    // 1. 记词会先写节点再写路线，后一个事件不能盖掉前一个。
+    this.#nodesChanged ||= scope === 'nodes';
     clearTimeout(this.#timer);
     this.#timer = setTimeout(() => {
-      this.#store = undefined;
-      this.#graph = undefined;
-      this.notify({ type: 'lacunaChanged', root: this.root, revision: ++this.#revision });
+      // 2. 切换当前分支、标记已了解都不会改变词表。
+      const changed = this.#nodesChanged ? 'nodes' : 'routes';
+      if (this.#nodesChanged) {
+        this.#store = undefined;
+        this.#graph = undefined;
+        this.#nodesChanged = false;
+      }
+      this.notify({ type: 'lacunaChanged', root: this.root, revision: ++this.#revision, scope: changed });
     }, 150);
-  };
+  }
 
   /**
    * 1. 监听已存在的目录，目录被移走时重新等待它出现。
    * 2. 首次使用前不创建目录，发现目录出现后通知已打开的面板。
    */
-  watch() {
+  #watch() {
     // 1. 多个窗口和会话共用同一份数据，每个目录只监听一次。
-    const dirs = ['nodes', 'routes'];
+    const dirs = ['nodes', 'routes'] as const;
     for (const dir of dirs) {
       const target = path.join(this.root, dir);
       if (this.#watchers.has(dir) || !existsSync(target)) continue;
-      const watcher = watch(target, this.#changed);
+      const watcher = watch(target, () => this.#changed(dir));
       this.#watchers.set(dir, watcher);
       watcher.on('error', () => {
         watcher.close();
         this.#watchers.delete(dir);
-        this.watch();
-        this.#changed();
+        this.#watch();
+        this.#changed(dir);
       });
     }
     // 2. 只在目录还没出现时轮询，避免一直扫描文件。
     if (this.#watchers.size === dirs.length || this.#poll) return;
     this.#poll = setInterval(() => {
-      if (!dirs.some((dir) => !this.#watchers.has(dir) && existsSync(path.join(this.root, dir)))) return;
+      const added = dirs.find((dir) => !this.#watchers.has(dir) && existsSync(path.join(this.root, dir)));
+      if (!added) return;
       clearInterval(this.#poll);
       this.#poll = undefined;
-      this.watch();
-      this.#changed();
+      this.#watch();
+      this.#changed(added);
     }, 500);
     this.#poll.unref();
   }

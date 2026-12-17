@@ -24,7 +24,9 @@ description: 用户给出一个还不懂的选题（研究问题或想改进的�
 
 分支只存进路线，不建节点。每次拆一层就调用 `split`，传入 `branches:[{title:"分支标题",note:"和上一层的关系"},…]`。每次 2–6 项，同一层标题要能区分，最多 80 字，说明最多 200 字。拆分支时传 `parent`，拆选题时省略。最深 6 层，最多 120 个分支。
 
-- **ask 模式**。马上用 `desktop_ask_user` 同时问「先走哪个」（单选）和「哪些已经了解」（多选，设 `multiSelect:true, allowEmpty:true`，可以都不选）。两题的选项都用标题作 `label`、说明作 `description`。等用户选择，不替用户选。有已了解的分支时先用 `mark`，传 `branches` 编号列表和 `state:"known"`。再用 `focus`，传入选中的 `branch` 编号。
+- **ask 模式**。马上用 `desktop_ask_user` 同时问「先走哪个」（单选，推荐一个方向）和「哪些已经了解」（多选，设 `multiSelect:true, allowEmpty:true`，不设推荐项）。两题都用分支标题作 `label`、说明作 `description`。
+  - 只有用户实际勾选了已了解的分支才用 `mark`，传勾选的 `branches` 编号列表和 `state:"known"`。再用 `focus` 选中用户要先走的 `branch`。
+  - 用户没勾选或没回答第二题时不标已了解。跳过整组问题或超时时，不调用 `mark`，只用 `focus` 选中第一题推荐的方向。
 - **outline 模式**。连续调用 `split`，最多三层。请用户在知识图的「路线」里删除不需要的分支或标为已了解，也可以直接回复。等用户确认后先 `show` 再 `focus`，不继续拆已了解的分支。
 
 ## 什么时候建节点

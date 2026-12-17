@@ -395,6 +395,7 @@ export default function App() {
           )}
           <LacunaPanel
             session={model.selected?.id}
+            startTopic={model.startTopic}
             currentTopic={
               routeCard(
                 model.messages.findLast(

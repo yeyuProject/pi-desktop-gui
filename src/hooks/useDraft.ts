@@ -502,6 +502,26 @@ export function useDraft({
     if (compact && inspector) setInspector(false);
     requestAnimationFrame(() => input.current?.focus());
   };
+  /**
+   * 1. 把学习命令放在草稿最前面，重复点击时不叠加。
+   * 2. 连同折叠的粘贴内容一起后移，保留附件、图片和引用。
+   * 3. 聚焦到命令后，方便直接编辑选题。
+   */
+  const startTopic = (command: string) => {
+    // 1. Pi 只把输入开头的 /skill: 当作命令。
+    if (!draft.startsWith(command)) {
+      // 2. 默认偏移计算会把位于开头的粘贴片段留在命令前面。
+      persistDraft(
+        command + draft,
+        attachments,
+        images,
+        snippets.map((piece) => ({ ...piece, offset: piece.offset + command.length })),
+      );
+    }
+    // 3. 等输入框显示新草稿，避免光标被移到原文字末尾。
+    focusComposer();
+    requestAnimationFrame(() => input.current?.setSelectionRange(command.length, command.length));
+  };
   async function addAttachment(name: string) {
     if (!project || !selected) return;
     const id = selected.id;
@@ -764,6 +784,7 @@ export function useDraft({
     addQuote,
     removeQuote,
     pasteText,
+    startTopic,
     expandSnippet,
     removeSnippet,
     composeDraft,

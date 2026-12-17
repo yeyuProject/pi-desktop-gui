@@ -80,10 +80,13 @@ export function AskPanel({
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [dialog.expiresAt]);
-  const optionsFor = (question: AskQuestion) => [
-    ...question.options.filter((option) => option.recommended),
-    ...question.options.filter((option) => !option.recommended),
-  ];
+  const optionsFor = (question: AskQuestion) =>
+    question.allowEmpty
+      ? question.options
+      : [
+          ...question.options.filter((option) => option.recommended),
+          ...question.options.filter((option) => !option.recommended),
+        ];
   const choose = (question: AskQuestion, label?: string) => {
     const previous = draft.answers[question.id];
     const other = label === undefined;
@@ -215,7 +218,9 @@ export function AskPanel({
                     <span>
                       <span className="ask-option-label">
                         {option.label}
-                        {option.recommended && <small className="ask-recommended">推荐</small>}
+                        {!question.allowEmpty && option.recommended && (
+                          <small className="ask-recommended">推荐</small>
+                        )}
                       </span>
                       {option.description && <small>{option.description}</small>}
                     </span>
@@ -290,7 +295,11 @@ export function AskPanel({
       </section>
       {confirmSkip && (
         <Modal title="跳过这些问题？" close={() => setConfirmSkip(false)}>
-          <p>Pi 将按推荐方案继续，并在回复中说明所做的假设。</p>
+          <p>
+            {request.questions.some((q) => q.allowEmpty)
+              ? '可留空的多选题将保持空选，其他题按推荐方案继续。'
+              : 'Pi 将按推荐方案继续，并在回复中说明所做的假设。'}
+          </p>
           <div className="dialog-actions">
             <button onClick={() => setConfirmSkip(false)}>继续回答</button>
             <button

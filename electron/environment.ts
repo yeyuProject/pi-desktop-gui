@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import os from 'node:os';
 import { execFile } from 'node:child_process';
@@ -141,7 +142,7 @@ async function inspectEnvironment(settings: Settings, developmentRoot?: string):
     const config = JSON.parse(
       (await fs.readFile(path.join(result.agentDir, 'settings.json'), 'utf8')).replace(/^\uFEFF/, ''),
     );
-    result.lacunaPackage = legacyLacunaPackage(config.packages);
+    result.lacunaPackage = await legacyLacunaPackage(config.packages, result.agentDir);
     if (typeof config.shellPath === 'string' && (await exists(config.shellPath)))
       shellPath = config.shellPath;
   } catch {}
@@ -236,11 +237,30 @@ export async function requireSupportedPi(settings: Settings, developmentRoot?: s
   return (await preparePi(settings, developmentRoot)).environment;
 }
 
-export function legacyLacunaPackage(packages: unknown) {
+/**
+ * 1. 从 Pi 的字符串或带过滤选项的包设置中取本地路径。
+ * 2. 相对路径以 Pi 配置目录为准，按清单里的包名识别改过目录名的旧插件。
+ * 3. 旧包已被移走时，仍提示清理原安装路径。
+ */
+export async function legacyLacunaPackage(packages: unknown, agentDir: string) {
+  // 1. 远程包不对应本地目录。
   if (!Array.isArray(packages)) return;
   for (const entry of packages as unknown[]) {
     const source = entry && typeof entry === 'object' && 'source' in entry ? entry.source : entry;
-    if (typeof source === 'string' && /(?:^|[\\/])lacuna[\\/]adapters[\\/]pi[\\/]?$/i.test(source))
-      return source;
+    if (typeof source !== 'string' || /^(?:npm|git|github|https?|ssh|builtin):/i.test(source)) continue;
+    // 2. 解压目录名或克隆目录名不会改变安装包的 name。
+    try {
+      const local = source.startsWith('file:')
+        ? fileURLToPath(source)
+        : source.replace(/^~(?=[\\/])/, os.homedir());
+      const manifest: unknown = JSON.parse(
+        await fs.readFile(path.resolve(agentDir, local, 'package.json'), 'utf8'),
+      );
+      if (manifest && typeof manifest === 'object' && 'name' in manifest && manifest.name === 'lacuna-pi')
+        return source;
+    } catch {
+      // 3. 只有读不到清单时才认原来的安装路径，避免误认同名目录里的其他包。
+      if (/(?:^|[\\/])lacuna[\\/]adapters[\\/]pi[\\/]?$/i.test(source)) return source;
+    }
   }
 }

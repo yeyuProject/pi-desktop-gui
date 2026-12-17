@@ -24,7 +24,7 @@ export interface RouteItem {
   modified: number;
 }
 export type RouteResult =
-  { route: Route | null; terms: Record<string, string> } | { reason: string; file: string };
+  { route: Route | null; terms: Record<string, string> } | { reason: string; file?: string };
 export interface RouteDetails {
   action: string;
   topic: string;

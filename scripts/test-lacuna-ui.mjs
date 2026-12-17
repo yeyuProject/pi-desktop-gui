@@ -191,6 +191,18 @@ try {
   const menu = (title) => route.getByRole('button', { name: title + '的分支菜单' });
   await expect(route.locator('.route-state')).toHaveText(['▶', '○', '○']);
   await expect(route).toContainText('解码器决定了重建效果。');
+  const draft = page.getByLabel('任务输入');
+  const start = route.getByRole('button', { name: '开始一个选题' });
+  await start.click();
+  await expect(draft).toHaveValue('/skill:learn ');
+  await draft.fill('abc');
+  await start.click();
+  await expect(draft).toBeFocused();
+  await expect(draft).toHaveValue('/skill:learn abc');
+  await expect.poll(() => draft.evaluate((input) => input.selectionStart)).toBe('/skill:learn '.length);
+  await start.click();
+  await expect(draft).toHaveValue('/skill:learn abc');
+  await draft.fill('');
   await page.screenshot({ path: path.join(output, 'lacuna-route.png') });
   await route.getByText('变分自编码器', { exact: true }).click();
   await expect(page.locator('.lacuna-panel h3')).toHaveText('变分自编码器');
@@ -199,6 +211,7 @@ try {
   await route.getByText('标为已了解').click();
   await expect(route.locator('.route-state')).toHaveText(['▶', '—', '○']);
   assert.equal(snapshot().branches[1].state, 'known');
+  const annotationCount = await page.evaluate(() => window.lacunaRequests);
   await runRoute({ topic: 'topic', action: 'mark', state: 'explained', branches: ['b3'] });
   await expect(route.locator('.route-state')).toHaveText(['▶', '—', '✓']);
   await menu('解码器').click();
@@ -208,7 +221,7 @@ try {
   assert.equal(await page.evaluate(() => window.createdProject), undefined);
   await menu('解码器').click();
   await route.getByText('删除分支').click();
-  await expect(page.getByRole('dialog', { name: '删除分支' })).toContainText('词会移到上一层');
+  await expect(page.getByRole('dialog', { name: '删除分支' })).toContainText('词仍挂在选题下');
   await page.getByText('取消', { exact: true }).last().click();
   assert.equal(snapshot().branches.length, 3);
   await menu('部署').click();
@@ -217,6 +230,7 @@ try {
   await expect(route.locator('.route-state')).toHaveCount(2);
   assert.equal(snapshot().branches.length, 2);
   await expect(cards.nth(1)).toContainText('拆出 3 个分支');
+  assert.equal(await page.evaluate(() => window.lacunaRequests), annotationCount, '路线变更不应触发重新认词');
   const saved = await fs.readFile(file, 'utf8');
   await fs.writeFile(file, '[');
   await expect(route).toContainText(file);

@@ -124,10 +124,12 @@ export function LacunaHover() {
 export function LacunaPanel({
   session,
   currentTopic,
+  startTopic,
   newChat,
 }: {
   session?: string;
   currentTopic?: string;
+  startTopic: (command: string) => void;
   newChat: (prompt: string) => void;
 }) {
   const panel = useLacunaPanel();
@@ -237,7 +239,8 @@ export function LacunaPanel({
                 selected={panel.topic}
                 prompt={(message, topic) => {
                   if (overlay) closeLacunaPanel();
-                  if (topic && topic !== currentTopic) return newChat(message);
+                  if (!topic) return startTopic(message);
+                  if (topic !== currentTopic) return newChat(message);
                   askLacuna(message);
                 }}
               />

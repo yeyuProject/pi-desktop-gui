@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync, existsSync, appendFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync, appendFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { legacyLacunaPackage } from '../electron/environment';
@@ -87,8 +87,20 @@ test('关联、去重、删除保留注释和用户正文，文件移到 trash',
   assert.equal((await showTool.execute('', { id: 'web' })).details.dependsOn.length, 1);
 });
 
-test('旧版包同时支持 Pi 设置中的字符串和带过滤选项的路径', () => {
-  assert.equal(legacyLacunaPackage(['../lacuna/adapters/pi']), '../lacuna/adapters/pi');
-  assert.equal(legacyLacunaPackage([{ source: 'D:\\lacuna\\adapters\\pi' }]), 'D:\\lacuna\\adapters\\pi');
-  assert.equal(legacyLacunaPackage(['../other/adapters/pi']), undefined);
+test('旧插件按包名识别，保留 Pi 设置里的相对路径和绝对路径', async () => {
+  const base = mkdtempSync(path.join(tmpdir(), 'pi-packages-'));
+  const agentDir = path.join(base, 'agent');
+  const source = '../lacuna-main/adapters/pi';
+  const local = path.resolve(agentDir, source);
+  mkdirSync(local, { recursive: true });
+  writeFileSync(path.join(local, 'package.json'), JSON.stringify({ name: 'lacuna-pi' }));
+  assert.equal(await legacyLacunaPackage(['npm:other', { source }], agentDir), source);
+  assert.equal(await legacyLacunaPackage([local], agentDir), local);
+  assert.equal(await legacyLacunaPackage(['../other/adapters/pi'], agentDir), undefined);
+  const original = '../lacuna/adapters/pi';
+  assert.equal(await legacyLacunaPackage([original], agentDir), original);
+  const other = path.resolve(agentDir, original);
+  mkdirSync(other, { recursive: true });
+  writeFileSync(path.join(other, 'package.json'), JSON.stringify({ name: 'other' }));
+  assert.equal(await legacyLacunaPackage([original], agentDir), undefined);
 });

@@ -59,7 +59,7 @@ export function AskCard({
                 >
                   {answer?.selected.includes(option.label) ? '✓ ' : ''}
                   {highlight(option.label)}
-                  {option.recommended ? '（推荐）' : ''}
+                  {!question.allowEmpty && option.recommended ? '（推荐）' : ''}
                   {option.description && <small>{option.description}</small>}
                 </li>
               ))}

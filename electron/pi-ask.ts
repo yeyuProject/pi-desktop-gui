@@ -43,8 +43,8 @@ export function registerDesktopAsk(
     promptGuidelines: [
       'Ask only when several reasonable choices exist and choosing incorrectly would cause significant rework, the objective is unclear, or a decision is irreversible.',
       'Do not ask for information you can obtain by reading code, running commands, or checking documentation.',
-      'Give 2–4 mutually exclusive choices per question and mark one recommended option. Ask at most three questions together; avoid repeated questions in the same turn.',
-      'After a skip or timeout, continue with the recommended choices and explain assumptions in the final response.',
+      'Give 2–6 options per question. Single choices must be mutually exclusive with one recommended option. Multiple choices may overlap. Never recommend options for allowEmpty questions. Ask at most three questions together.',
+      'After a skip or timeout, leave allowEmpty questions empty. Continue with the recommended choices for other questions and explain assumptions in the final response.',
       'Do not use this tool to request permission to execute an operation. The desktop handles tool approvals separately.',
     ],
     exposure: 'model-only',

@@ -1,8 +1,8 @@
 import { statSync } from 'node:fs';
-import { readStore } from '../lacuna/read';
+import { assertValidId, idProblem } from '../lacuna/node';
 import { readRoute, routePath, runRoute } from '../lacuna/route';
 import { LacunaError } from '../lacuna/errors';
-import type { RouteEdit, RouteResult } from '../../shared/lacuna/route';
+import { flattenBranches, type RouteEdit, type RouteResult } from '../../shared/lacuna/route';
 import { LACUNA_MAX_TEXTS, LACUNA_MAX_TEXT_LENGTH } from '../../shared/lacuna';
 import type { LacunaService } from '../lacuna';
 import type { HandlerContext, HandlerMap } from './handler-context';
@@ -39,9 +39,9 @@ export function createLacunaHandlers(context: LacunaHandlerContext) {
     },
     lacunaGraph: async () => lacuna.graph(),
     lacunaRoutes: () => {
-      lacuna.watch();
-      return readStore(lacuna.root)
-        .nodes.filter((n) => n.type === 'topic')
+      // 手工创建的文件可能有不合法的名字，不能因此隐藏其他选题。
+      return lacuna.nodes
+        .filter((n) => n.type === 'topic' && !idProblem(n.id))
         .flatMap((node) => {
           const file = routePath(lacuna.root, node.id);
           const stat = statSync(file, { throwIfNoEntry: false });
@@ -49,14 +49,30 @@ export function createLacunaHandlers(context: LacunaHandlerContext) {
         })
         .sort((a, b) => b.modified - a.modified);
     },
+    /**
+     * 1. 检查选题编号再定位文件，非法编号不能用于打开文件夹。
+     * 2. 只取路线用到的词名，避免每次切换分支都读一遍知识库。
+     * 3. 文件损坏时保留原件，返回原因和已确定的路径。
+     */
     lacunaRoute: (topic: string): RouteResult => {
       text(topic, 300);
+      // 1. 只有校验通过的编号才对应可打开的文件。
+      const reason = idProblem(topic);
+      if (reason) return { reason };
       const file = routePath(lacuna.root, topic);
       try {
         const route = readRoute(file, topic);
-        const terms = Object.fromEntries(readStore(lacuna.root).nodes.map((n) => [n.id, n.title ?? n.id]));
+        // 2. 词标签跟随节点缓存，已经删除的词不再显示。
+        const terms: Record<string, string> = {};
+        for (const branch of flattenBranches(route?.branches ?? [])) {
+          for (const id of branch.terms ?? []) {
+            const node = lacuna.node(id);
+            if (node) terms[id] = node.title;
+          }
+        }
         return { route, terms };
       } catch (error) {
+        // 3. 让用户知道需要修复哪一份路线。
         console.error('[lacuna]', error);
         return {
           file,
@@ -84,7 +100,7 @@ export function createLacunaHandlers(context: LacunaHandlerContext) {
     },
     lacunaRevealRoute: (topic: string) => {
       text(topic, 300);
-      context.revealRoute(routePath(lacuna.root, topic));
+      context.revealRoute(routePath(lacuna.root, assertValidId(topic)));
     },
   };
   return { handlers };

@@ -1,5 +1,5 @@
 import { existsSync, writeFileSync } from 'node:fs';
-import { routeParams, routePath, routeText, runRoute, termAttachment } from './route';
+import { attachTerms, routeParams, routePath, routeText, runRoute } from './route';
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent';
 import { Type, type Static, type TSchema } from 'typebox';
 import path from 'node:path';
@@ -45,7 +45,7 @@ function existing(nodes: NodeInfo[], id: string) {
 /**
  * 1. 检查节点名称、依赖和上一层，避免建出无法关联的词。
  * 2. 把新节点放进待检查的图，错误阻止写入，重名和缺失引用给出提醒。
- * 3. 创建文件后给上一层加依赖，已有文件不覆盖。
+ * 3. 新建节点并保存上一层的依赖，再把难词挂到当前分支。路线损坏只提醒。
  */
 function addNode(root: string, p: Static<typeof addParams>) {
   // 1. 同一叫法的全角、半角和大小写只保留第一种。
@@ -101,17 +101,20 @@ function addNode(root: string, p: Static<typeof addParams>) {
     warnings.push(message);
   });
   checkNameClashes(node, graph, (_, message) => warnings.push(message));
-  // 3. 新选题有自己的路线，只有难词要同时记到当前分支。
-  const attachments = parents.map((parent) =>
-    termAttachment(root, parent, meta.type === 'concept' ? [id] : []),
-  );
+  // 3. 先存选题依赖，确保路线损坏时知识图里仍然能找到这个词。
   writeFileSync(file, renderNode(meta, body), { flag: 'wx' });
   for (const parent of parents) addDependencies(parent.file, [id]);
+  const attachedTo =
+    meta.type === 'concept'
+      ? parents
+          .map((parent) => attachTerms(root, parent, [id], warnings))
+          .filter((value) => value !== undefined)
+      : [];
   return {
     id,
     title,
     neededBy: parents.map((parent) => parent.id),
-    attachedTo: attachments.flatMap((attach) => (attach ? [attach()] : [])),
+    attachedTo,
     warnings,
   };
 }
@@ -214,15 +217,18 @@ export const linkTool = lacunaTool(
       const parent = existing(nodes, assertValidId(p.id));
       const deps = p.depends_on.map(assertValidId);
       if (deps.includes(parent.id)) throw new LacunaError('节点不能依赖自己。');
-      const attach = termAttachment(
+      const added = addDependencies(parent.file, deps);
+      const warnings: string[] = [];
+      const attachedTo = attachTerms(
         root,
         parent,
         nodes.filter((n) => n.type === 'concept' && deps.includes(n.id)).map((n) => n.id),
+        warnings,
       );
-      const added = addDependencies(parent.file, deps);
       return {
         added,
-        attachedTo: attach?.(),
+        attachedTo,
+        warnings,
         missing: deps.filter((dep) => !nodes.some((n) => n.id === dep)),
       };
     }),

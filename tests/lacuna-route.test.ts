@@ -5,6 +5,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { execFile } from 'node:child_process';
+import { EventEmitter, once } from 'node:events';
+import { LacunaService } from '../electron/lacuna';
+import { createLacunaHandlers } from '../electron/ipc/lacuna-handlers';
 import { addTool, linkTool, removeTool, routeTool, showTool } from '../electron/lacuna/tools';
 import { runRoute, routePath } from '../electron/lacuna/route';
 import { storeRoot } from '../electron/lacuna/store';
@@ -68,19 +71,98 @@ test('只有选题下的难词挂到当前分支，删子树上移词并清除�
   assert.equal((await showTool.execute('', { id: 'dns' })).details.title, 'DNS');
 });
 
-test('损坏的文件报路径，不写节点或路线，只有显式 reset 才移走原件', async () => {
+test('删除第一层分支保留选题依赖，同一个词能再挂到其他分支', async () => {
   await start();
+  await split();
+  await focus('b1');
+  await addTool.execute('', { title: 'CDN', 'needed-by': [topic] });
+  await runRoute({ topic, action: 'remove', branch: 'b1' });
+  assert.deepEqual(
+    (await showTool.execute('', { id: topic })).details.dependsOn.map((n) => n.id),
+    ['cdn'],
+  );
+  await focus('b2');
+  const link = await linkTool.execute('', { id: topic, depends_on: ['cdn'] });
+  assert.deepEqual(link.details.added, []);
+  assert.deepEqual((await show()).route?.branches[0].terms, ['cdn']);
+});
+
+test('路线损坏仍能记词和关联，返回文件路径且只有显式 reset 才移走原件', async () => {
+  await start();
+  await addTool.execute('', { title: 'DNS' });
   const file = routePath(storeRoot(), topic);
   for (const broken of ['[', 'version: 1\ntopic: web\nbranches: [42]']) {
     writeFileSync(file, broken);
     await assert.rejects(start(), (error) => String(error).includes(file));
-    await assert.rejects(addTool.execute('', { title: 'x', 'needed-by': [topic] }), /web\.yaml/);
-    assert.equal(existsSync(path.join(storeRoot(), 'nodes/x.md')), false);
+    await assert.rejects(show(), (error) => String(error).includes(file));
     assert.equal(readFileSync(file, 'utf8'), broken);
   }
+  const original = readFileSync(file, 'utf8');
+  const added = await addTool.execute('', { title: 'CDN', 'needed-by': [topic] });
+  const linked = await linkTool.execute('', { id: topic, depends_on: ['dns'] });
+  assert.deepEqual(added.details.attachedTo, []);
+  assert.equal(linked.details.attachedTo, undefined);
+  for (const result of [added, linked])
+    assert.ok(result.details.warnings.some((w) => w.includes(file) && w.includes('没有挂到分支')));
+  assert.deepEqual(
+    (await showTool.execute('', { id: topic })).details.dependsOn.map((n) => n.id),
+    ['cdn', 'dns'],
+  );
+  assert.equal(readFileSync(file, 'utf8'), original);
   await runRoute({ topic, action: 'start', reset: true });
   assert.match(readFileSync(path.join(storeRoot(), 'trash/routes/web.yaml'), 'utf8'), /42/);
   assert.deepEqual((await show()).route?.branches, []);
+});
+
+test('手工写错的选题文件名不影响其他路线，错误编号不返回文件路径', async (t) => {
+  await start();
+  writeFileSync(
+    path.join(storeRoot(), 'nodes/My Topic.md'),
+    '---\nid: My Topic\ntype: topic\ntitle: 手工笔记\ncreated: 2026-12-17\ndepends_on: []\n---\n',
+  );
+  const lacuna = new LacunaService(() => {});
+  t.after(() => lacuna.dispose());
+  const { handlers } = createLacunaHandlers({
+    lacuna,
+    text(value): asserts value is string {
+      assert.equal(typeof value, 'string');
+    },
+    revealRoute: () => assert.fail('不应打开文件夹'),
+  });
+  assert.equal(handlers.lacunaRoutes().length, 1);
+  assert.equal(handlers.lacunaRoutes()[0].topic, topic);
+  assert.equal(handlers.lacunaRoute(topic).route.topic, topic);
+  const invalid = handlers.lacunaRoute('My Topic');
+  assert.match(invalid.reason, /不合法/);
+  assert.equal(invalid.file, undefined);
+  assert.throws(() => handlers.lacunaRevealRoute('../web'), /不合法/);
+  await assert.rejects(runRoute({ topic: '../web', action: 'start', reset: true }), /不合法/);
+});
+
+test('只改路线沿用节点和关系图，同时新增难词会刷新两者', { timeout: 10000 }, async (t) => {
+  await start();
+  await split();
+  const events = new EventEmitter();
+  const lacuna = new LacunaService((event) => events.emit(event.scope));
+  t.after(() => lacuna.dispose());
+  const nodes = lacuna.nodes;
+  const before = lacuna.graph();
+  assert.ok('graph' in before);
+  const changed = once(events, 'routes');
+  await focus('b1');
+  await changed;
+  const after = lacuna.graph();
+  assert.ok('graph' in after);
+  assert.equal(after.graph, before.graph);
+  assert.equal(lacuna.nodes, nodes);
+  const added = once(events, 'nodes');
+  await addTool.execute('', { title: 'CDN', 'needed-by': [topic] });
+  await added;
+  assert.notEqual(lacuna.nodes, nodes);
+  assert.equal(lacuna.node('cdn')?.title, 'CDN');
+  assert.deepEqual((await show()).route?.branches[0].terms, ['cdn']);
+  const graph = lacuna.graph();
+  assert.ok('graph' in graph && graph.graph.nodes.some((n) => n.id === 'cdn'));
 });
 
 test('数量、层数和字数限制不产生半条路线', async () => {

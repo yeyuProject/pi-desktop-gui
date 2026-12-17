@@ -17,8 +17,9 @@ const MAX_CACHED = 2000;
 
 let enabled = true;
 let markTerms = true;
-/** 知识库变化、开关切换时加一，让已经渲染的文字重新认词。 */
+/** 节点或开关变化时重新认词，单独编辑路线不影响回复正文。 */
 let revision = 0;
+let routeRevision = 0;
 const annotations = new Map<string, LacunaAnnotation>();
 const terms = new Map<string, LacunaTerm>();
 const queued = new Set<string>();
@@ -46,7 +47,9 @@ function reset() {
 
 api?.onEvent?.((event) => {
   if (event.type !== 'lacunaChanged') return;
-  reset();
+  if (event.scope === 'nodes') reset();
+  // 节点变化也会影响选题名称和词标签。
+  routeRevision++;
   emit();
 });
 
@@ -113,6 +116,10 @@ export function useLacunaEnabled() {
 
 export function useLacunaRevision() {
   return useSyncExternalStore(subscribe, () => revision);
+}
+
+export function useLacunaRouteRevision() {
+  return useSyncExternalStore(subscribe, () => routeRevision);
 }
 
 /** 打开解释卡片。nested 为 true 时接在当前路径后面（在卡片里点了一个词），否则从这个词开始。 */

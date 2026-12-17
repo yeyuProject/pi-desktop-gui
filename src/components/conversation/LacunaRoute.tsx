@@ -9,7 +9,7 @@ import {
   type RouteItem,
   type RouteResult,
 } from '../../../shared/lacuna/route';
-import { openLacunaNode, openLacunaRoute, useLacunaRevision } from '../../lib/lacuna-store';
+import { openLacunaNode, openLacunaRoute, useLacunaRouteRevision } from '../../lib/lacuna-store';
 import { Modal } from '../Modal';
 
 const api = window.desktop;
@@ -28,7 +28,7 @@ export function LacunaRoute({
   selected?: string;
   prompt: (message: string, topic?: string) => void;
 }) {
-  const revision = useLacunaRevision();
+  const revision = useLacunaRouteRevision();
   const [items, setItems] = useState<RouteItem[]>();
   const [loaded, setLoaded] = useState<{ topic: string; data: RouteResult }>();
   const [menu, setMenu] = useState<string>();
@@ -122,7 +122,9 @@ export function LacunaRoute({
       {data && 'reason' in data && (
         <div role="alert">
           <p>{data.reason}</p>
-          <button onClick={() => void api.invoke('lacunaRevealRoute', item.topic)}>在文件夹中显示</button>
+          {data.file && (
+            <button onClick={() => void api.invoke('lacunaRevealRoute', item.topic)}>在文件夹中显示</button>
+          )}
         </div>
       )}
       {route && data && 'terms' in data && (
@@ -229,7 +231,13 @@ export function LacunaRoute({
         createPortal(
           <Modal title="删除分支" close={() => setDeleting(undefined)}>
             <p>删除「{deleting.title}」和它下面的所有分支？</p>
-            {removed.some((b) => b.terms?.length) && <p>记下的词会移到上一层，词本身会保留。</p>}
+            {removed.some((b) => b.terms?.length) && (
+              <p>
+                {route?.branches.some((b) => b.id === deleting.id)
+                  ? '记下的词仍挂在选题下，可以在关系图里查看。只在这里记过的词将不再显示在路线上。'
+                  : '记下的词会移到上一层，词本身会保留。'}
+              </p>
+            )}
             {removed.some((b) => b.summary) && <p>这些分支的往上推小结会一起删除。</p>}
             <footer>
               <button onClick={() => setDeleting(undefined)}>取消</button>

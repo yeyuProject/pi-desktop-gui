@@ -4,6 +4,7 @@ import type { ExtensionAPI, ExtensionContext, ToolDefinition } from '@earendil-w
 import {
   answerAskWithText,
   askHistoryText,
+  askSelectionText,
   DESKTOP_ASK_TOOL,
   formatAskResult,
   readAskDetails,
@@ -123,6 +124,19 @@ test('composer answer skips remaining questions without accepting an incomplete 
   assert.equal(Object.hasOwn(recommended, '__proto__'), true);
   validateAskAnswer(questions, { status: 'timeout_recommended', answers: recommended });
   assert.equal(Object.getPrototypeOf(recommended), Object.prototype);
+});
+
+test('超时只推荐先走的方向，已了解保持空选，问答卡区分空选和跳过', () => {
+  const next = request.questions[0];
+  const known = { ...next, id: 'known', multiSelect: true, allowEmpty: true };
+  const ask = { questions: [next, known] };
+  validateAskRequest(ask);
+  const answers = recommendedAnswers(ask);
+  assert.deepEqual(answers, { ...answered.answers, known: { selected: [] } });
+  validateAskAnswer(ask, { status: 'timeout_recommended', answers });
+  assert.equal(askSelectionText({ ...ask, status: 'answered', answers }, known), '都没选');
+  assert.equal(askSelectionText({ ...ask, status: 'skipped' }, known), '已跳过');
+  assert.match(formatAskResult({ status: 'skipped' }), /保持空选/);
 });
 
 test('recommended answers and four result states retain auditable history', () => {
