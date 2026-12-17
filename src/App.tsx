@@ -6,9 +6,11 @@ import { WorkspaceHeader as WorkspaceHeaderView } from './components/WorkspaceHe
 import { WorkbenchDialogs as WorkbenchDialogsView } from './components/WorkbenchDialogs';
 import { Composer as ComposerView } from './components/Composer';
 import { StorageBanner } from './components/StorageBanner';
-import { lazy, Suspense, memo, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { UpdateBadge } from './components/Updates';
 import { ResizeHandle } from './components/ResizeHandle';
+import { LacunaHover, LacunaPanel } from './components/conversation/LacunaTerms';
+import { setLacunaEnabled } from './lib/lacuna-store';
 import {
   AboutUpdates,
   preloadDialogs,
@@ -46,6 +48,21 @@ export default function App() {
   }, [model.inspector]);
   const [updateOpen, setUpdateOpen] = useState(false);
   const { state, compact, columns, error } = model;
+  // 知溯只有一个知识库，和当前会话无关，这里只跟着设置里的开关走。
+  useEffect(() => {
+    setLacunaEnabled(state?.settings.lacunaTerms !== false);
+  }, [state?.settings.lacunaTerms]);
+  // “这是什么意思”：把问题追加到输入框并聚焦，和“询问这处变更”一样由用户确认后发送。
+  const askHunk = useRef(model.messageContext.askHunk);
+  askHunk.current = model.messageContext.askHunk;
+  useEffect(() => {
+    const ask = (event: Event) => {
+      const question = (event as CustomEvent<unknown>).detail;
+      if (typeof question === 'string' && question) askHunk.current?.(undefined, question);
+    };
+    window.addEventListener('pi:lacuna-ask', ask);
+    return () => window.removeEventListener('pi:lacuna-ask', ask);
+  }, []);
   useEffect(() => {
     if (!state) return;
     let idle: number | undefined;
@@ -198,6 +215,7 @@ export default function App() {
         />
       )}
       <main className="workspace">
+        <LacunaHover />
         <StorageBanner
           storage={model.storage}
           openDirectory={() => void model.attempt(() => window.desktop.invoke('revealData'))}
@@ -374,6 +392,7 @@ export default function App() {
               </Suspense>
             </>
           )}
+          <LacunaPanel />
           {(model.inspector || inspectorOpened) && (
             <Suspense fallback={null}>
               {model.inspector && !compact && (
