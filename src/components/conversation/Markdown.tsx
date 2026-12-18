@@ -17,6 +17,7 @@ import Markdown, {
 } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { type Message } from '../../../shared/types';
+import type { LacunaAnnotation } from '../../../shared/lacuna';
 import { Lightbox } from '../../lib/lazy-dialogs';
 import { tokenizeCode } from '../../lib/code-tokens';
 import { parseUserMessage, quoteLabel, type DraftQuote } from '../../lib/message-content';
@@ -116,35 +117,48 @@ export const markdownComponents = {
   img: ({ src, alt }: { src?: string; alt?: string }) => <MarkdownImage src={src} alt={alt} />,
 };
 export const remarkPlugins = [remarkGfm];
-const MarkdownBlock = memo(function MarkdownBlock({ text }: { text: string }) {
-  return (
-    <Markdown
-      remarkPlugins={remarkPlugins}
-      skipHtml
-      urlTransform={urlTransform}
-      components={markdownComponents}
-    >
-      {text}
-    </Markdown>
-  );
-});
-/** 认词的版本：知溯知识库里问过的词带下划线。认词结果到了以后才重新渲染一次。 */
-const TermMarkdownBlock = memo(function TermMarkdownBlock({ text }: { text: string }) {
-  const annotation = useLacunaAnnotation(text);
+const MarkdownBlock = memo(function MarkdownBlock({
+  text,
+  annotation,
+}: {
+  text: string;
+  annotation?: LacunaAnnotation;
+}) {
   const plugins = useMemo<NonNullable<MarkdownOptions['remarkPlugins']>>(
-    () =>
-      annotation && annotation.matches.length > 0
-        ? [...remarkPlugins, [remarkLacuna, { annotation, source: text }]]
-        : remarkPlugins,
+    () => (annotation ? [...remarkPlugins, [remarkLacuna, { annotation, source: text }]] : remarkPlugins),
     [annotation, text],
   );
-  // 和 MarkdownBlock 一样允许本地文件链接，否则开了认词的回复里文件链接会失效。
   return (
     <Markdown remarkPlugins={plugins} skipHtml urlTransform={urlTransform} components={markdownComponents}>
       {text}
     </Markdown>
   );
 });
+/**
+ * 给回复标词，保留流式输出时已经渲染的内容。
+ * 1. 还在变化的尾段等输出结束再认词。
+ * 2. 命中时才给解析器传标记，没命中时复用原段落。
+ */
+const TermMarkdownBlock = memo(function TermMarkdownBlock({
+  text,
+  streaming = false,
+  literal = false,
+}: {
+  text: string;
+  streaming?: boolean;
+  literal?: boolean;
+}) {
+  // 1. 已完成的块可以立即认词，尾段不随每次追加发请求。
+  const annotation = useLacunaAnnotation(text, !streaming);
+  // 2. 未返回和没有命中都沿用相同的组件和参数，避免重新解析。
+  if (annotation?.matches.length) return <MarkdownBlock text={text} annotation={annotation} />;
+  return literal ? <p>{text}</p> : <MarkdownBlock text={text} />;
+});
+/**
+ * 分块显示回复，完成时保持原有的段落分界。
+ * 1. 非流式消息直接渲染，流式消息复用已完成的块。
+ * 2. 超长尾段先显示原文，普通段落直接续写，其他内容按 Markdown 渲染。
+ */
 export const RichText = memo(function RichText({
   text,
   streaming = false,
@@ -157,12 +171,20 @@ export const RichText = memo(function RichText({
 }) {
   const previous = useRef<MarkdownParts | undefined>(undefined);
   const Block = terms ? TermMarkdownBlock : MarkdownBlock;
-  // 流式输出的尾部仍在变化，等输出结束后再认词。
-  const Tail = streaming ? MarkdownBlock : Block;
+  // 1. 收到完成通知时沿用上一帧的块，保留代码块的换行设置。
   if (!streaming && !previous.current) return <Block text={text} />;
   const parts =
     previous.current?.source === text ? previous.current : streamingMarkdown(text, previous.current);
   previous.current = parts;
+  // 2. 尾段中的 Markdown 和普通段落分别认词，避免结束时把两段拼回去重算。
+  const tail = (value: string, literal = false) =>
+    terms ? (
+      <TermMarkdownBlock text={value} streaming={streaming} literal={literal} />
+    ) : literal ? (
+      <p>{value}</p>
+    ) : (
+      <MarkdownBlock text={value} />
+    );
   return (
     <>
       {parts.blocks.map((block, index) => (
@@ -170,18 +192,18 @@ export const RichText = memo(function RichText({
       ))}
       {streaming && parts.plain ? (
         <div className="streaming-markdown-text">{parts.tail}</div>
-      ) : Tail === MarkdownBlock && parts.paragraphStart !== undefined ? (
+      ) : parts.paragraphStart !== undefined ? (
         <>
           {parts.paragraphStart > parts.offset && (
             <>
-              <MarkdownBlock text={text.slice(parts.offset, parts.paragraphStart)} />
+              {tail(text.slice(parts.offset, parts.paragraphStart))}
               {'\n'}
             </>
           )}
-          <p>{text.slice(parts.paragraphStart)}</p>
+          {tail(text.slice(parts.paragraphStart), true)}
         </>
       ) : (
-        <Tail text={parts.tail} />
+        tail(parts.tail)
       )}
     </>
   );
